@@ -1292,15 +1292,27 @@ function uvTrim(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(
 async function uvPrep(it){const img=await uvLoadImg(it.src);const k=Math.min(1,2000/Math.max(img.width,img.height));
   const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   if(it.auto===null)it.auto=!uvHasAlpha(c);if(it.auto)uvNoWhite(c);it.c=uvTrim(c);it.thumb=it.c.toDataURL('image/png')}
-function uvLayout(){const [PW,PH]=UVPG[uvSel.size]||UVPG.A4,inner=PW-2*UV_M,items=UVD.filter(d=>d.c&&d.h>0),out=[],cnt={},miss={};items.forEach(d=>cnt[d.id]=0);
-  let y=UV_M;const dims=d=>{const h=d.h*10;return {h,w:h*d.c.width/d.c.height}};
-  const row=(d,k)=>{const {h,w}=dims(d),cols=Math.max(1,Math.floor((inner+UV_G)/(w+UV_G))),m=Math.min(cols,k),rw=m*w+(m-1)*UV_G,x0=UV_M+(inner-rw)/2;
-    for(let i=0;i<m;i++)out.push({d,x:x0+i*(w+UV_G),y,w,h});cnt[d.id]+=m;y+=h+UV_G;return m};
-  for(const d of items.filter(d=>d.n>0)){const {h,w}=dims(d);let left=d.n;if(w>inner){miss[d.id]=left;continue}while(left>0&&y+h<=PH-UV_M+0.01)left-=row(d,left);if(left>0)miss[d.id]=left}
-  const auto=items.filter(d=>!(d.n>0));let i=0,skip=0;
-  while(auto.length&&skip<auto.length){const d=auto[i%auto.length];i++;const {h,w}=dims(d);if(y+h>PH-UV_M+0.01||w>inner){skip++;continue}skip=0;row(d,1e9)}
-  const used=out.length?Math.min(1,Math.max(0,(y-UV_G-UV_M)/(PH-2*UV_M))):0;
-  return {out,cnt,miss,used,auto:auto.length,PW,PH}}
+/* ترتيب الصفحة: التصاميم بعدد محدد أول (صفوف من اليمين)، وبعدها أي مكان فاضي يتعبى بالتصاميم «التلقائية» */
+function packPage(items,PW,PH,M,G){const inner=PW-2*M,out=[],cnt={},miss={},E=0.01;items.forEach(d=>cnt[d.id]=0);
+  const dims=d=>{const h=d.h*10;return {h,w:h*d.c.width/d.c.height}};
+  const put=(d,x,y,w,h)=>{out.push({d,x,y,w,h});cnt[d.id]++};
+  const rects=[];let y=M;
+  for(const d of items.filter(d=>d.n>0)){const {h,w}=dims(d);let left=d.n;if(w>inner+E){miss[d.id]=left;continue}
+    while(left>0&&y+h<=PH-M+E){const cols=Math.max(1,Math.floor((inner+G+E)/(w+G))),m=Math.min(cols,left),rw=m*w+(m-1)*G,x0=M+inner-rw;
+      for(let i=0;i<m;i++)put(d,x0+i*(w+G),y,w,h);left-=m;if(inner-rw-G>E)rects.push({x:M,y,w:inner-rw-G,h});y+=h+G}
+    if(left>0)miss[d.id]=left}
+  rects.push({x:M,y,w:inner,h:PH-M-y});
+  const auto=items.filter(d=>!(d.n>0));let ac=0;
+  const fill=(r,depth)=>{if(r.w<=E||r.h<=E||!auto.length)return;let yy=r.y;
+    while(true){let pick=null;for(let k=0;k<auto.length;k++){const d=auto[(ac+k)%auto.length],s=dims(d);if(s.w<=r.w+E&&yy+s.h<=r.y+r.h+E){pick=d;ac=(ac+k+1)%auto.length;break}}
+      if(!pick)break;const {h,w}=dims(pick),cols=Math.max(1,Math.floor((r.w+G+E)/(w+G))),rw=cols*w+(cols-1)*G,full=depth===0&&Math.abs(r.w-inner)<E;
+      const x0=full?r.x+(r.w-rw)/2:r.x+r.w-rw;for(let i=0;i<cols;i++)put(pick,x0+i*(w+G),yy,w,h);
+      if(depth<2){const lw=full?(r.w-rw)/2-G:r.w-rw-G;if(lw>E){fill({x:r.x,y:yy,w:lw,h},depth+1);if(full)fill({x:r.x+r.w-lw,y:yy,w:lw,h},depth+1)}}
+      yy+=h+G}};
+  rects.forEach(r=>fill(r,0));
+  const bottom=out.reduce((a,p)=>Math.max(a,p.y+p.h),M);
+  return {out,cnt,miss,used:out.length?Math.min(1,(bottom-M)/(PH-2*M)):0,auto:auto.length,PW,PH}}
+function uvLayout(){const [PW,PH]=UVPG[uvSel.size]||UVPG.A4;return packPage(UVD.filter(d=>d.c&&d.h>0),PW,PH,UV_M,UV_G)}
 function uvDraw(cv,scale,L){const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);L.out.forEach(p=>x.drawImage(p.d.c,p.x*scale,p.y*scale,p.w*scale,p.h*scale))}
 function uvRender(){const L=uvLayout(),cv=$('#uvpv');if(!cv)return L;const tot=L.out.length;
   cv.height=Math.round(cv.width*L.PH/L.PW);uvDraw(cv,cv.width/L.PW,L);$('#uvpvw').hidden=!UVD.length;
