@@ -684,29 +684,7 @@ function dvPlanFor(list,home){const P=list.map(d=>({d,z:dvParse(d)}));
 function dvPlanText(pl,c){const ln=(x,i)=>(i+1)+'. '+x.area+(x.spot?' - '+x.spot:'')+(x.phone?' ('+x.phone+')':'')+' · '+x.ref;const h=crHome(c).name;
   return '🛵 خطة مشوارك يا '+c.name+'\n\n📦 التجميع (من '+h+'، الأقرب فالأبعد):\n'+(pl.pick.length?pl.pick.map(ln).join('\n'):'لا يوجد')+'\n\n🏠 التسليم وأنت راجع (الأبعد فالأقرب لـ'+h+'):\n'+(pl.drop.length?pl.drop.map(ln).join('\n'):'لا يوجد')+'\n\nبلّغني بعد كل استلام وتسليم 🙏'}
 
-function drawDv(m){
-  if(!O){m.innerHTML=loadingBox();loadOrders();return}
-  const C=O.couriers||[];
-  const all=O.orders.filter(isDv).map(o=>({...o,text:o.summary,fee:+o.total||2,route:o.wilaya,st:dvState(o)})).reverse();
-  const open=all.filter(d=>!['done','cancelled'].includes(d.st)),closed=all.filter(d=>['done','cancelled'].includes(d.st));
-  const L=DVDONE?all:open,doneL=closed.filter(d=>d.st==='done');
-  const row=(x,i,lab)=>`<div class="pln"><i>${i+1}</i><div class="grow"><b>${esc(x.area)}${x.spot?' - '+esc(x.spot):''}</b><small>${esc(x.ref)}${x.phone?' · <span dir="ltr">'+esc(x.phone)+'</span>':''}</small></div><span class="km">${lab(x)}</span></div>`;
-  const secs=C.map(c=>{const mine=open.filter(d=>d.courier===c.phone);if(!mine.length)return '';const H=crHome(c),pl=dvPlanFor(mine,H.ll),tot=pl.pick.reduce((s,x)=>s+(x.km||0),0);
-    return `<div class="plc"><div class="plhd"><b>🛵 ${esc(c.name)}</b><small>من ${esc(H.name)} · ${mine.length} طلب</small></div>
-      <div class="plh">📦 التجميع: الأقرب فالأبعد <small>${kmT(tot)}</small></div>${pl.pick.map((x,i)=>row(x,i,x=>kmT(x.km))).join('')||'<div class="s muted">ما فيه شي ينتظر الاستلام</div>'}
-      <div class="plh">🏠 التسليم وهو راجع: الأبعد فالأقرب لبيته</div>${pl.drop.map((x,i)=>row(x,i,x=>kmT(x.kh)+' من بيته')).join('')||'<div class="s muted">ما فيه تسليمات</div>'}
-      <a class="btn sm primary" style="margin-top:8px" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=${waN(c.phone)}&text=${encodeURIComponent(dvPlanText(pl,c))}">إرسال الخطة لـ ${esc(c.name)} 🛵</a></div>`}).join('');
-  const un=open.filter(d=>!C.some(c=>c.phone===d.courier));
-  const sug=d=>{const z=dvParse(d);const ll=z.pick&&z.pick.g?z.pick.g.ll:null;if(!ll||!C.length)return '';let best=null,bk=1e9;C.forEach(c=>{const k=dvKm(crHome(c).ll,ll);if(k<bk){bk=k;best=c}});return best?`أقرب مندوب: <b>${esc(best.name)}</b> (${kmT(bk)})`:''};
-  const plan=open.length?`<details class="plan" open><summary>🗺️ خطة المشوار لكل مندوب <small>${open.length} طلب مفتوح</small></summary>${secs||'<div class="s muted" style="margin-top:8px">عيّني مندوب للطلبات علشان تطلع خطته.</div>'}
-    ${un.length?`<div class="plc"><div class="plhd"><b>⏳ بدون مندوب</b><small>${un.length} طلب</small></div>${un.map(d=>{const z=dvParse(d);return `<div class="pln"><i>•</i><div class="grow"><b>${esc(z.pick?z.pick.area+' - '+z.pick.spot:d.ref)}</b><small>${esc(d.ref)} · ${sug(d)}</small></div></div>`}).join('')}</div>`:''}</details>`:'';
-  m.innerHTML=`<section class="sec inbox" style="margin-top:4px"><h2>🛵 طلبات التوصيل ${open.length?`<em class="cnt num">${open.length}</em>`:''}<small style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" id="dvc">المندوبين (${C.length})</button>${closed.length?`<button class="btn sm" id="dvd">${DVDONE?'إخفاء المنتهية':'المنتهية ('+closed.length+')'}</button>`:''}</small></h2>
-    ${doneL.length?`<div class="s num muted" style="margin:-4px 0 8px;font-size:13px">تم توصيل ${doneL.length} طلب · نسبتك ${ro(doneL.reduce((s,d)=>s+dvCut(d),0))} · للمندوبين ${ro(doneL.reduce((s,d)=>s+dvCour(d),0))}</div>`:''}
-    ${plan}${L.length?`<div class="olist">${L.map(d=>dvCard(d,C)).join('')}</div>`:'<div class="panel row"><span class="muted">لا توجد طلبات توصيل مفتوحة. تنزل هنا تلقائيًا من صفحة delivery.html</span></div>'}</section>`;
-  $('#dvc').onclick=courForm;const dd=$('#dvd');if(dd)dd.onclick=()=>{DVDONE=!DVDONE;drawList()};
-  m.querySelectorAll('[data-dvc]').forEach(a=>a.addEventListener('click',()=>{const [ref,ph]=a.dataset.dvc.split('|'),d=O.orders.find(x=>x.ref===ref);const f={courier:ph};if(d&&dvState(d)==='new')f.status=DVS.assigned;Object.assign(d,f);setTimeout(drawList,300);api({action:'setFields',row:d.row,ref,fields:f}).catch(e=>toast(e.message))}));
-  m.querySelectorAll('[data-dvs]').forEach(b=>b.onclick=()=>{const [ref,k]=b.dataset.dvs.split('|'),d=O.orders.find(x=>x.ref===ref);d.status=DVS[k];drawList();api({action:'setStatus',row:d.row,ref,status:DVS[k]}).then(()=>toast(DVL[k])).catch(e=>toast(e.message))})}
-const DVB={new:'b-unpaid',assigned:'b-paid',picked:'b-ready',done:'b-approved',cancelled:'b-cancelled'};
+function drawDv(m){tab='home';store.set('asas-admin-tab','home');drawHome(m)}
 function dvCard(d,C){const cr=C.find(c=>c.phone===d.courier),pz=dvParse(d);
   const ordT=pz.ord.length>1?'\n\n🗺️ ترتيب مقترح للتوصيل:\n'+pz.ord.map((x,i)=>(i+1)+'. '+x.area+' - '+x.spot+(x.phone?' ('+x.phone+')':'')).join('\n'):'';
   const msg='🛵 توصيلة جديدة من أساس\n\n'+(d.text||'')+ordT+'\n\nحصتك: '+money(dvCour(d))+' ر.ع\nلما تستلم الغرض أو توصّله بلّغني 🙏';
