@@ -223,7 +223,7 @@ document.addEventListener('change',async e=>{const card=e.target.closest('.d');c
 const post=o=>fetch(HOOK,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(r=>r.json());
 async function upload(b64,name,btn,onp){const CH=1500000,n=Math.max(1,Math.ceil(b64.length/CH)),key='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   for(let i=0;i<n;i++){let ok=false;for(let a=0;a<4&&!ok;a++){try{const r=await post({type:'uvchunk',id:key,i,data:b64.slice(i*CH,(i+1)*CH)});ok=!!(r&&r.ok)}catch(e){await new Promise(z=>setTimeout(z,1500*(a+1)))}}
-    if(!ok)throw new Error('chunk');const pc=Math.round((i+1)/n*95);if(btn)btn.textContent='جارٍ رفع الصفحة… '+pc+'%';if(onp)onp(pc)}
+    if(!ok)throw new Error('chunk');const pc=Math.round((i+1)/n*95);if(btn)btn.textContent='جارٍ رفع الصفحة… '+pc+'% · لا تقفلين الصفحة';if(onp)onp(pc)}
   let r=null;for(let a=0;a<3&&!(r&&r.ok);a++){try{r=await post({type:'uvcommit',id:key,n,mime:'image/png',name})}catch(e){await new Promise(z=>setTimeout(z,2000))}}
   if(!(r&&r.ok&&r.fid))throw new Error('commit');return r.fid}
 /* نبدأ نرفع الصفحة من ورا أول ما تبدأ الزبونة تعبي بياناتها، عشان الإرسال يصير أسرع */
@@ -248,7 +248,7 @@ $('#f').addEventListener('submit',async e=>{e.preventDefault();const fm=e.target
   if(!name)return bad('اكتبي اسمك');if(phone.replace(/\D/g,'').length<8)return bad('رقم الهاتف غير صحيح');if(!wil)return bad('اكتبي الولاية والمنطقة');
   msg.hidden=true;btn.disabled=true;btn.textContent='نجهّز صفحتك…';
   const ref='Q'+Date.now().toString(36).toUpperCase().slice(-5)+Math.floor(Math.random()*90+10);
-  try{let pr=preUpload();const tk=setInterval(()=>{if(UP.st==='up')btn.textContent='جارٍ رفع الصفحة… '+UP.pc+'%'},400);
+  try{let pr=preUpload();const tk=setInterval(()=>{if(UP.st==='up')btn.textContent='جارٍ رفع الصفحة… '+UP.pc+'% · لا تقفلين الصفحة'},400);
     let r;try{r=await pr}catch(err){pr=preUpload();r=await pr}finally{clearInterval(tk)}
     const fid=r.fid;
     const sizes=D.filter(d=>L.cnt[d.id]).map(d=>d.h+' سم × '+L.cnt[d.id]).join('، ');
