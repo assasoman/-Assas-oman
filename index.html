@@ -210,6 +210,23 @@ body:not([data-view]) #uv,body:not([data-view]) #courses,body:not([data-view]) #
 body[data-view] main>section,body[data-view] main>.tjw,body[data-view] main>.qnav{display:none!important}
 body[data-view="uv"] main>#uv,body[data-view="courses"] main>#courses,body[data-view="school"] main>#school,body[data-view="how"] main>#how{display:block!important;margin-top:8px!important}
 #vback{display:none}
+.uvds{display:flex;flex-direction:column;gap:10px}.uvds:empty{display:none}
+.uvd{display:flex;gap:12px;border:1.5px solid #F2E4EA;border-radius:18px;padding:10px;background:#fff}
+.uvd .th{width:72px;height:72px;flex:none;border-radius:12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect width='6' height='6' fill='%23eee'/%3E%3Crect x='6' y='6' width='6' height='6' fill='%23eee'/%3E%3C/svg%3E");display:grid;place-items:center;overflow:hidden}
+.uvd .th img{max-width:100%;max-height:100%}
+.uvd .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;text-align:start}
+.uvd .nm{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.uvd .hs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.uvd .hs button{border:1.5px solid #F2E4EA;background:#fff;border-radius:12px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink)}
+.uvd .hs button.on{background:var(--pink);border-color:var(--pink);color:#fff}
+.uvd .hs label{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.uvd .hs input{width:56px;border:1.5px solid #F2E4EA;border-radius:10px;padding:4px 6px;text-align:center;direction:ltr;font:inherit}
+.uvd .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--muted)}
+.uvd .ft label{display:flex;align-items:center;gap:5px;cursor:pointer}
+.uvd .ft b{color:#9E2253}.uvd .ft button{background:none;border:0;color:#B42318;font:inherit;font-weight:700;cursor:pointer;padding:2px 4px}
+.uvpvw{display:flex;flex-direction:column;align-items:center;gap:6px}
+.uvpvw canvas{width:100%;max-width:260px;border-radius:6px;box-shadow:0 10px 26px -12px rgba(60,20,60,.4);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='8' height='8' fill='%23f6f1f4'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23f6f1f4'/%3E%3C/svg%3E")}
+.uvpvw p{font-size:13px;color:var(--muted);margin:0}
 body[data-view] #vback{display:flex;align-items:center;gap:8px;margin-top:16px;background:var(--paper);border:1.5px solid #F2E4EA;border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;font-size:15px;color:var(--ink);cursor:pointer;width:max-content;margin-inline-start:max(0px,calc((100% - 1180px)/2));margin-inline-end:auto}
 .tjw{margin-top:-10px!important}.qnav{margin-top:-18px!important}
 .ft2 .fcard{padding-top:24px}
@@ -738,8 +755,10 @@ footer .kidrow img{height:130px;width:auto}
       <p class="uvintro">ستيكرات <b>UV</b> تلصقينها على الفناجين والعلب والزجاج، وتطلع كأنها مطبوعة من المصنع.</p>
       <div class="uvon"><span>💧 ضد الماء</span><span>🛡️ ما تنخدش</span><span>🌈 ألوان لامعة</span><span>✂️ بدون خلفية</span></div>
       <details class="uvdet"><summary>ارفعي تصميمك واطلبي الطباعة</summary><div class="uvup" id="uvup">
-        <h3>ارفعي تصميمك واطبعيه 🖨️</h3>
-        <label class="uvdrop" id="uvdrop"><input type="file" id="uvfile" accept="image/png,image/jpeg,.png,.jpg,.jpeg" hidden><span id="uvdtxt">📤 اضغطي هنا واختاري صورة التصميم (PNG)</span><img id="uvprev" alt="" hidden></label>
+        <h3>ارفعي تصاميمك واطبعيها 🖨️</h3>
+        <label class="uvdrop" id="uvdrop"><input type="file" id="uvfiles" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg" multiple hidden><span id="uvdtxt">📤 اضغطي واختاري صورة أو أكثر</span><small style="display:block;color:var(--muted);font-size:12.5px;margin-top:4px">نرتب تصاميمك على الصفحة بالمقاس اللي تختارينه، ونشيل الخلفية البيضاء</small></label>
+        <div class="uvds" id="uvds"></div>
+        <div class="uvpvw" id="uvpvw" hidden><canvas id="uvpv" width="360" height="509" aria-label="معاينة الصفحة"></canvas><p id="uvpvt"></p></div>
         <div class="uvsz" role="radiogroup" aria-label="المقاس">
           <button type="button" class="on" data-uvsz="A4"><b>A4</b><span class="num">2.5 ر.ع</span></button>
           <button type="button" data-uvsz="A3"><b>A3</b><span class="num">3.5 ر.ع</span></button>
@@ -748,7 +767,7 @@ footer .kidrow img{height:130px;width:auto}
         <p class="hint" id="uvmsg" hidden></p>
         <div id="uvlist"></div>
         <button type="button" class="pill uvadd" data-act="uvadd">أضيفي للسلة · <span class="num" id="uvtot">2.5</span> ر.ع</button>
-        <p class="hint" style="margin:0">💡 الأفضل PNG بخلفية شفافة ودقة عالية. نتواصل معك قبل الطباعة إذا احتاج التصميم تعديل.</p>
+        <p class="hint" style="margin:0">💡 الأفضل PNG بدون خلفية ودقة عالية. نرتب الصفحة ونرفعها مع طلبك، ونتواصل معك قبل الطباعة إذا احتاج التصميم تعديل.</p>
       </div></details>
     </div>
   </section>
@@ -1247,15 +1266,61 @@ document.addEventListener('change',e=>{if(e.target.id!=='uvfile')return;const f=
     const p=$('#uvprev');p.src=d;p.hidden=false;$('#uvdtxt').textContent='✅ '+f.name+' · اضغطي للتغيير';uvMsg('')};r.readAsDataURL(f)});
 document.addEventListener('input',e=>{if(e.target.id==='uvqty')uvTotal()});
 document.addEventListener('click',e=>{const t=e.target;let x;
-  if(x=t.closest('[data-uvsz]')){uvSel.size=x.dataset.uvsz;document.querySelectorAll('[data-uvsz]').forEach(b=>b.classList.toggle('on',b===x));uvTotal();return}
+  if(x=t.closest('[data-uvsz]')){uvSel.size=x.dataset.uvsz;document.querySelectorAll('[data-uvsz]').forEach(b=>b.classList.toggle('on',b===x));uvTotal();uvRender();return}
   if(x=t.closest('[data-uvq]')){const i=$('#uvqty');i.value=Math.max(1,(parseInt(i.value)||1)+(x.dataset.uvq==='+'?1:-1));uvTotal();return}
   if(x=t.closest('[data-uvretry]')){const id=x.dataset.uvretry;if(UVF[id]&&UVF[id].b64)UVF[id].p=uvUpload(id);return}
-  if(t.closest('[data-act="uvadd"]')){if(!uvSel.file){uvMsg('ارفعي صورة التصميم أول');return}
-    const q=uvTotal(),id='u:'+Date.now().toString(36),sel=uvSel;const ab=t.closest('[data-act="uvadd"]');ab.disabled=true;
-    uvFit(sel).then(r=>{UVF[id]={size:sel.size,fname:sel.file.name,url:r.url,b64:r.b64,mime:r.mime,st:'up',pc:0};
-    cart.push({id,q});save();renderHeader();toast('انضاف تصميمك للسلة، وجارٍ رفعه ✓');ab.disabled=false;UVF[id].p=uvUpload(id);
-    uvSel={size:sel.size,file:null,url:'',b64:'',mime:''};$('#uvfile').value='';$('#uvprev').hidden=true;$('#uvdtxt').textContent='📤 اضغطي هنا واختاري صورة التصميم (PNG)';$('#uvqty').value=1;uvTotal()});return}
+  if(t.closest('[data-act="uvadd"]')){uvAddSheet(t.closest('[data-act="uvadd"]'));return}
 },true);
+
+/* ---------- UV: عدة تصاميم مرتبة على صفحة (مثل مطبعة القيصر) ---------- */
+const UVPG={A4:[210,297],A3:[297,420]},UV_M=6,UV_G=3,UV_MM=300/25.4,UV_PRE=[[3.5,'فنجان · 3.5 سم'],[1.2,'داخل الفنجان · 1.2 سم']];
+let UVD=[],uvSeq=0;
+function uvLoadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+function uvHasAlpha(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=16)if(d[i]<250)return true;return false}
+function uvNoWhite(c){const w=c.width,h=c.height,x=c.getContext('2d'),im=x.getImageData(0,0,w,h),d=im.data,seen=new Uint8Array(w*h),st=[];
+  const wh=p=>{const i=p*4;return d[i+3]>0&&d[i]>232&&d[i+1]>232&&d[i+2]>232};
+  for(let i=0;i<w;i++)st.push(i,(h-1)*w+i);for(let j=0;j<h;j++)st.push(j*w,j*w+w-1);
+  while(st.length){const p=st.pop();if(seen[p])continue;seen[p]=1;if(!wh(p))continue;d[p*4+3]=0;const px=p%w,py=(p/w)|0;if(px>0)st.push(p-1);if(px<w-1)st.push(p+1);if(py>0)st.push(p-w);if(py<h-1)st.push(p+w)}
+  x.putImageData(im,0,0)}
+function uvTrim(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;let a=w,b=h,e=-1,f=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>12){if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>f)f=y}
+  if(e<0)return c;const o=document.createElement('canvas');o.width=e-a+1;o.height=f-b+1;o.getContext('2d').drawImage(c,a,b,o.width,o.height,0,0,o.width,o.height);return o}
+async function uvPrep(it){const img=await uvLoadImg(it.src);const k=Math.min(1,2000/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  if(it.auto===null)it.auto=!uvHasAlpha(c);if(it.auto)uvNoWhite(c);it.c=uvTrim(c);it.thumb=it.c.toDataURL('image/png')}
+function uvLayout(){const [PW,PH]=UVPG[uvSel.size]||UVPG.A4,items=UVD.filter(d=>d.c&&d.h>0),out=[],cnt={};items.forEach(d=>cnt[d.id]=0);if(!items.length)return {out,cnt,PW,PH};
+  const inner=PW-2*UV_M;let y=UV_M,i=0,miss=0;
+  while(miss<items.length){const d=items[i%items.length];i++;const h=d.h*10,w=h*d.c.width/d.c.height;if(y+h>PH-UV_M||w>inner){miss++;continue}miss=0;
+    const cols=Math.max(1,Math.floor((inner+UV_G)/(w+UV_G))),rw=cols*w+(cols-1)*UV_G,x0=UV_M+(inner-rw)/2;
+    for(let k=0;k<cols;k++)out.push({d,x:x0+k*(w+UV_G),y,w,h});cnt[d.id]+=cols;y+=h+UV_G}
+  return {out,cnt,PW,PH}}
+function uvDraw(cv,scale,L){const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);L.out.forEach(p=>x.drawImage(p.d.c,p.x*scale,p.y*scale,p.w*scale,p.h*scale))}
+function uvRender(){const L=uvLayout(),cv=$('#uvpv');if(!cv)return L;const tot=L.out.length;
+  cv.height=Math.round(cv.width*L.PH/L.PW);uvDraw(cv,cv.width/L.PW,L);$('#uvpvw').hidden=!UVD.length;
+  $('#uvpvt').textContent=tot?`في الصفحة ${tot} ملصق`:(UVD.some(d=>!d.c)?'نجهّز التصميم…':'المقاس كبير على الصفحة، صغّري الارتفاع');
+  $('#uvds').innerHTML=UVD.map(d=>{const big=d.c&&d.h*10*d.c.width/d.c.height>L.PW-2*UV_M;return `<div class="uvd" data-uvd="${d.id}"><div class="th">${d.thumb?`<img src="${d.thumb}" alt="">`:'⏳'}</div><div class="bd"><div class="nm">${esc(d.name)}</div>
+    <div class="hs">${UV_PRE.map(([v,l])=>`<button type="button" data-uvh="${v}" class="${d.h===v?'on':''}">${l}</button>`).join('')}<label>ارتفاع <input type="number" inputmode="decimal" step="0.1" min="0.5" max="40" value="${d.h}" data-uvhin> سم</label></div>
+    <div class="ft"><label><input type="checkbox" data-uvbg ${d.auto?'checked':''}> شيل الخلفية البيضاء</label><b>${d.c?(big?'أعرض من الصفحة':(L.cnt[d.id]||0)+' ملصق'):''}</b><button type="button" data-uvrm>حذف</button></div></div></div>`}).join('');
+  return L}
+document.addEventListener('change',async e=>{
+  if(e.target.id==='uvfiles'){const fs=[...e.target.files];e.target.value='';uvMsg('');
+    for(const f of fs){if(!/^image\//.test(f.type)&&!/\.(png|jpe?g|webp)$/i.test(f.name))continue;if(f.size>40*1024*1024){uvMsg('صورة أكبر من 40MB: '+f.name);continue}
+      const src=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});const it={id:'v'+(++uvSeq),name:f.name,src,h:3.5,auto:null};UVD.push(it);uvRender();
+      try{await uvPrep(it)}catch(err){UVD=UVD.filter(x=>x!==it);uvMsg('ما قدرنا نقرأ الصورة: '+f.name)}uvRender()}return}
+  const card=e.target.closest('[data-uvd]'),it=card&&UVD.find(d=>d.id===card.dataset.uvd);if(!it)return;
+  if(e.target.matches('[data-uvhin]')){const v=parseFloat(e.target.value);if(v>0)it.h=Math.min(40,v);uvRender()}
+  if(e.target.matches('[data-uvbg]')){it.auto=e.target.checked;await uvPrep(it);uvRender()}});
+document.addEventListener('click',e=>{const card=e.target.closest('[data-uvd]'),it=card&&UVD.find(d=>d.id===card.dataset.uvd);if(!it)return;
+  if(e.target.closest('[data-uvh]')){it.h=+e.target.closest('[data-uvh]').dataset.uvh;uvRender()}
+  else if(e.target.closest('[data-uvrm]')){UVD=UVD.filter(d=>d!==it);uvRender()}});
+function uvAddSheet(ab){const L=uvLayout();if(!UVD.length){uvMsg('ارفعي تصميم واحد على الأقل');return}
+  if(UVD.some(d=>!d.c)){uvMsg('لحظة، نجهّز التصميم…');return}if(!L.out.length){uvMsg('المقاس كبير على الصفحة، صغّري الارتفاع');return}
+  ab.disabled=true;uvMsg('');const q=uvTotal(),id='u:'+Date.now().toString(36),size=uvSel.size;
+  setTimeout(()=>{try{const cv=document.createElement('canvas');cv.width=Math.round(L.PW*UV_MM);cv.height=Math.round(L.PH*UV_MM);uvDraw(cv,UV_MM,L);
+    const b64=cv.toDataURL('image/png').split(',')[1];const sm=document.createElement('canvas');sm.width=240;sm.height=Math.round(240*L.PH/L.PW);uvDraw(sm,240/L.PW,L);
+    const fname=L.out.length+' ملصق · '+UVD.filter(d=>L.cnt[d.id]).map(d=>d.h+'سم').join('+');
+    UVF[id]={size,fname,url:sm.toDataURL('image/png'),b64,mime:'image/png',st:'up',pc:0};cart.push({id,q});save();renderHeader();toast('انضافت صفحتك للسلة، وجارٍ رفعها ✓');UVF[id].p=uvUpload(id);
+    UVD=[];uvRender();$('#uvqty').value=1;uvTotal()}catch(err){uvMsg('تعذّر تجهيز الصفحة، جربي مرة ثانية')}ab.disabled=false},30)}
 /* يصغّر الصورة لدقة الطباعة (300dpi) إذا كانت أكبر من اللازم، عشان يصير الرفع أسرع */
 function uvFit(sel){const MAX={A4:[2480,3508],A3:[3508,4961]}[sel.size];
   return new Promise(res=>{const keep=()=>res({url:sel.url,b64:sel.b64,mime:sel.mime});const im=new Image();
