@@ -193,7 +193,7 @@ body.gated{overflow:hidden}
 #gate .lnk{display:inline-block;margin-top:14px;font-size:14px;color:#C42F6A;font-weight:700;background:none;border:0;font-family:inherit;cursor:pointer;padding:6px}
 
 /* ===== ترتيب 2026-12: متجر التاجرات أبسط وأهدأ ===== */
-section[aria-label="العروض"],#cats,section[aria-label="عجلة الحظ"],.tjbar,#welcome,.fab.wa-general,.fkids{display:none!important}
+#cats,section[aria-label="العروض"] .trust,section[aria-label="عجلة الحظ"],.tjbar,#welcome,.fab.wa-general,.fkids{display:none!important}
 .tjw{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:22px;padding:14px 16px;margin-top:16px;box-shadow:0 6px 18px -14px rgba(0,0,0,.3)}
 .tjw img{width:48px;height:48px;border-radius:50%;flex:none}
 .tjw b{display:block;font-size:16px;font-weight:800}
@@ -205,6 +205,7 @@ section[aria-label="العروض"],#cats,section[aria-label="عجلة الحظ"]
 .qnav button{flex:none;background:var(--paper);border:1.5px solid #F2E4EA;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap}
 .qnav button:first-child{background:var(--ink);color:#fff;border-color:var(--ink)}
 #packs{margin-top:22px!important}
+.tjw{margin-top:-10px!important}.qnav{margin-top:-18px!important}
 .ft2 .fcard{padding-top:24px}
 </style></head><body>
 
@@ -617,14 +618,6 @@ footer .kidrow img{height:130px;width:auto}
 </header>
 
 <main class="gut" id="top">
-  <div class="max tjw" aria-label="حساب التاجرة"><img src="img/c/logo.webp" alt=""><span><b>أهلًا بكِ في أساس عُمان</b><small>أسعار الجملة مفعّلة</small></span><button type="button" data-tjout>خروج</button></div>
-  <nav class="max qnav" aria-label="أقسام المتجر">
-    <button type="button" data-go="packs">البكجات</button>
-    <button type="button" data-go="addons">ملحقات التجار</button>
-    <button type="button" data-go="uv">طباعة UV</button>
-    <button type="button" data-go="courses">الدورات</button>
-    <button type="button" data-bn="myord">طلباتي</button>
-  </nav>
   <section class="max" aria-label="العروض">
     <div class="banners" id="banners">
       <article class="banner b1"><i class="spk" style="left:12%;top:20%;animation-delay:0s;width:14px;height:14px"></i><i class="spk" style="left:40%;top:12%;animation-delay:0.8s;width:10px;height:10px"></i><i class="spk" style="left:62%;top:24%;animation-delay:1.5s;width:16px;height:16px"></i><i class="spk" style="left:88%;top:16%;animation-delay:0.4s;width:12px;height:12px"></i><i class="spk" style="left:48%;top:70%;animation-delay:1.9s;width:10px;height:10px"></i><i class="spk" style="left:92%;top:58%;animation-delay:1.1s;width:14px;height:14px"></i>
@@ -696,6 +689,14 @@ footer .kidrow img{height:130px;width:auto}
       <div><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></span><b>براند عُماني</b><small>ملفات قص • طباعة • دورات</small></div>
     </div>
   </section>
+  <div class="max tjw" aria-label="حساب التاجرة"><img src="img/c/logo.webp" alt=""><span><b>أهلًا بكِ في أساس عُمان</b><small>أسعار الجملة مفعّلة</small></span><button type="button" data-tjout>خروج</button></div>
+  <nav class="max qnav" aria-label="أقسام المتجر">
+    <button type="button" data-go="packs">البكجات</button>
+    <button type="button" data-go="addons">ملحقات التجار</button>
+    <button type="button" data-go="uv">طباعة UV</button>
+    <button type="button" data-go="courses">الدورات</button>
+    <button type="button" data-bn="myord">طلباتي</button>
+  </nav>
 
   <section class="max sec2" id="cats" aria-labelledby="h-cats">
     <div class="sh"><h2 id="h-cats">تسوّقي حسب القسم</h2></div>
