@@ -3,31 +3,210 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>مطبعة القيصر</title>
-<meta name="description" content="مطبعة القيصر: طباعة، دورات، مكتبة.">
-<meta name="theme-color" content="#8E44C9">
+<title>مطبعة القيصر · طباعة UV</title>
+<meta name="description" content="مطبعة القيصر: طباعة ستيكرات UV لكل الأسطح. ارفعي تصميمك، اختاري المقاس، ونرتبه لك على صفحة A4.">
+<meta name="theme-color" content="#7B2FBE">
 <link rel="icon" href="img/qaisar-logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+:root{--p:#7B2FBE;--pd:#5E1F96;--ps:#F1E6FB;--bg:#FAF6FD;--ink:#241B2E;--mut:#6E6478;--line:#ECE2F4;--ok:#2E7D5B;--err:#B42318}
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:#F6EEFC;color:#2A1F33;display:flex;align-items:center;justify-content:center;padding:24px 16px}
-.card{width:100%;max-width:440px;background:#fff;border-radius:32px;padding:36px 24px 28px;text-align:center;box-shadow:0 24px 60px -24px rgba(110,40,160,.35)}
-.card img{width:200px;height:200px;object-fit:contain}
-h1{font-size:30px;margin-top:10px;color:#6E2A9E}
-.sub{direction:ltr;color:#8A7A96;font-weight:600;margin-top:4px;letter-spacing:.5px}
-.soon{display:inline-block;margin-top:22px;background:#F1E4FB;color:#6E2A9E;font-weight:700;font-size:18px;padding:10px 26px;border-radius:30px}
-.back{display:inline-block;margin-top:26px;color:#6E2A9E;font-weight:700;text-decoration:none;font-size:15px;padding:8px}
+body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 48px}
+header{display:flex;align-items:center;gap:12px;padding:14px 0}
+header img{width:52px;height:52px;border-radius:50%;background:#fff}
+header b{display:block;font-size:20px;color:var(--pd)}
+header small{color:var(--mut);font-size:12px;direction:ltr;display:block;text-align:right}
+header a{margin-inline-start:auto;color:var(--mut);font-size:14px;font-weight:600;text-decoration:none;padding:8px}
+.hero{background:#fff;border-radius:26px;padding:22px 20px;box-shadow:0 16px 40px -28px rgba(90,30,140,.5)}
+.hero h1{font-size:30px;line-height:1.3}
+.hero h1 em{font-style:normal;color:var(--p);direction:ltr;display:inline-block}
+.hero p{color:var(--mut);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips span{background:var(--ps);color:var(--pd);font-weight:600;font-size:13px;padding:6px 12px;border-radius:999px}
+.price{display:flex;align-items:baseline;gap:8px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.price b{font-size:28px;color:var(--p)}
+.price span{color:var(--mut);font-size:14px}
+.step{background:#fff;border-radius:24px;padding:18px;margin-top:16px;box-shadow:0 12px 30px -26px rgba(90,30,140,.5)}
+.step h2{font-size:18px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.step h2 i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-size:15px;flex:none}
+.drop{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px dashed #D6BFEA;border-radius:18px;padding:22px 12px;text-align:center;cursor:pointer;background:#FCF9FE}
+.drop b{color:var(--pd)}
+.drop small{color:var(--mut)}
+.dz{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.dz:empty{display:none}
+.d{display:flex;gap:12px;border:1.5px solid var(--line);border-radius:18px;padding:10px}
+.d .th{width:76px;height:76px;flex:none;border-radius:12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect width='6' height='6' fill='%23eee'/%3E%3Crect x='6' y='6' width='6' height='6' fill='%23eee'/%3E%3C/svg%3E");display:grid;place-items:center;overflow:hidden}
+.d .th img{max-width:100%;max-height:100%}
+.d .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.d .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sz{display:flex;flex-wrap:wrap;gap:6px}
+.sz button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.sz button.on{background:var(--p);border-color:var(--p);color:#fff}
+.sz label{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.sz input{width:58px;border:1.5px solid var(--line);border-radius:10px;padding:5px 6px;text-align:center;direction:ltr}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut)}
+.row label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.rm{background:none;border:0;color:var(--err);font-weight:700;cursor:pointer;font-size:13px;padding:4px}
+.cnt{color:var(--pd);font-weight:700}
+.pv{display:flex;flex-direction:column;align-items:center;gap:10px}
+.pv canvas{width:100%;max-width:300px;aspect-ratio:210/297;border-radius:6px;box-shadow:0 10px 28px -12px rgba(60,20,90,.45);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='8' height='8' fill='%23f3f0f5'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23f3f0f5'/%3E%3C/svg%3E")}
+.pv p{color:var(--mut);font-size:13px;text-align:center}
+.empty{color:var(--mut);font-size:14px;text-align:center;padding:16px 0}
+.f{display:flex;flex-direction:column;gap:10px}
+.f label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:14px}
+.f input{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:#FCFAFE;outline:none}
+.f input:focus{border-color:var(--p);background:#fff}
+.qty{display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.qty span.s{display:flex;align-items:center;gap:8px}
+.qty button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:20px;font-weight:700;cursor:pointer}
+.qty b{min-width:30px;text-align:center;font-size:18px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;border-top:1px dashed var(--line);padding-top:10px}
+.tot b{font-size:22px;color:var(--p)}
+.go{width:100%;height:54px;border:0;border-radius:16px;background:var(--p);color:#fff;font-weight:700;font-size:17px;cursor:pointer}
+.go:disabled{opacity:.6}
+.msg{font-size:14px;font-weight:700;color:var(--err)}
+.note{font-size:13px;color:var(--mut)}
+.done{text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.done .ref{font-size:20px;font-weight:700;direction:ltr}
+.wa{display:inline-flex;align-items:center;gap:8px;background:#1E9E52;color:#fff;font-weight:700;padding:12px 22px;border-radius:999px;text-decoration:none}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<main class="card">
-  <img src="img/qaisar-logo.webp" alt="شعار مطبعة القيصر">
-  <h1>مطبعة القيصر</h1>
-  <p class="sub">Print · courses · library</p>
-  <p class="soon">قريبًا</p>
-  <br>
-  <a class="back" href="./?home">→ رجوع</a>
-</main>
+<div class="wrap">
+  <header>
+    <img src="img/qaisar-logo.webp" alt="شعار مطبعة القيصر">
+    <span><b>مطبعة القيصر</b><small>Print · courses · library</small></span>
+    <a href="./?home">→ الرئيسية</a>
+  </header>
+
+  <section class="hero">
+    <h1>طباعة <em>UV</em> لكل الأسطح</h1>
+    <p>ستيكرات تلصقينها وتثبت على الزجاج، الفناجين والسيراميك، الخشب، المعدن، البلاستيك، والعلب. <b>ماعدا القماش.</b></p>
+    <div class="chips"><span>💧 ضد الماء</span><span>🛡️ ضد الخدش</span><span>✂️ بدون خلفية</span><span>🌈 ألوان لامعة</span></div>
+    <div class="price"><b>2.500 ر.ع</b><span>للصفحة A4 · عدد الملصقات يعتمد على حجم الاستكر</span></div>
+  </section>
+
+  <section class="step">
+    <h2><i>1</i>ارفعي التصاميم</h2>
+    <label class="drop"><input type="file" id="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+      <b>📤 اضغطي واختاري صورة أو أكثر</b><small>الأفضل PNG بدون خلفية. إذا الصورة خلفيتها بيضاء، نشيلها لك</small></label>
+    <div class="dz" id="list"></div>
+  </section>
+
+  <section class="step">
+    <h2><i>2</i>شوفي صفحتك</h2>
+    <div class="pv"><canvas id="pv" width="420" height="594" aria-label="معاينة صفحة A4"></canvas><p id="pvtxt">ارفعي تصميم عشان تطلع المعاينة</p></div>
+  </section>
+
+  <section class="step" id="order">
+    <h2><i>3</i>اطلبي الطباعة</h2>
+    <form class="f" id="f" novalidate>
+      <div class="qty"><span>عدد الصفحات</span><span class="s"><button type="button" data-q="-1" aria-label="نقص">−</button><b id="q">1</b><button type="button" data-q="1" aria-label="زيادة">+</button></span></div>
+      <label>الاسم<input name="name" autocomplete="name"></label>
+      <label>رقم الهاتف<input name="phone" inputmode="tel" autocomplete="tel" dir="ltr"></label>
+      <label>الولاية والمنطقة<input name="wilaya"></label>
+      <div class="tot"><span>المجموع</span><b><span id="tot">2.500</span> ر.ع</b></div>
+      <p class="msg" id="msg" hidden></p>
+      <button class="go" id="go" type="submit">إرسال الطلب</button>
+      <p class="note">نرتب تصاميمك على صفحة A4 بدون خلفية ونرفعها مع طلبك، ونتواصل معك قبل الطباعة.</p>
+    </form>
+    <div class="done" id="done" hidden></div>
+  </section>
+</div>
+
+<script>
+const HOOK='https://script.google.com/macros/s/AKfycbyRaK36iO3v2H8EYav7cav-3jMJb8ODf5NdNOsoJB-H3uh7VYFFZ1s-ynOgeNbRe7II/exec';
+const WA='96892079057',PRICE=2.5;
+const PW=210,PH=297,MARGIN=6,GAP=3,DPI=300,MM=DPI/25.4;
+const PRESETS=[[3.5,'فنجان · 3.5 سم'],[1.2,'داخل الفنجان · 1.2 سم']];
+const $=s=>document.querySelector(s);
+let D=[],pages=1,seq=0;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>(Math.round(n*1000)/1000).toFixed(3);
+
+/* ---------- image prep: optional white-background removal + trim ---------- */
+function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
+function hasAlpha(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=16)if(d[i]<250)return true;return false}
+function removeWhite(c){const w=c.width,h=c.height,x=c.getContext('2d'),im=x.getImageData(0,0,w,h),d=im.data,seen=new Uint8Array(w*h),st=[];
+  const white=p=>{const i=p*4;return d[i+3]>0&&d[i]>232&&d[i+1]>232&&d[i+2]>232};
+  for(let i=0;i<w;i++){st.push(i,(h-1)*w+i)}for(let j=0;j<h;j++){st.push(j*w,j*w+w-1)}
+  while(st.length){const p=st.pop();if(seen[p])continue;seen[p]=1;if(!white(p))continue;d[p*4+3]=0;const px=p%w,py=(p/w)|0;
+    if(px>0)st.push(p-1);if(px<w-1)st.push(p+1);if(py>0)st.push(p-w);if(py<h-1)st.push(p+w)}
+  x.putImageData(im,0,0)}
+function trim(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data;let a=w,b=h,e=-1,f=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>12){if(x<a)a=x;if(x>e)e=x;if(y<b)b=y;if(y>f)f=y}
+  if(e<0)return c;const o=document.createElement('canvas');o.width=e-a+1;o.height=f-b+1;o.getContext('2d').drawImage(c,a,b,o.width,o.height,0,0,o.width,o.height);return o}
+async function prep(it){const img=await loadImg(it.src);const MAX=2000,s=Math.min(1,MAX/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  if(it.auto===null)it.auto=!hasAlpha(c);
+  if(it.auto)removeWhite(c);
+  it.c=trim(c);it.thumb=it.c.toDataURL('image/png');}
+
+/* ---------- layout: rows, cycling designs, each row one design ---------- */
+function layout(){const items=D.filter(d=>d.c&&d.h>0);const out=[];const cnt={};items.forEach(d=>cnt[d.id]=0);if(!items.length)return {out,cnt};
+  const inner=PW-2*MARGIN;let y=MARGIN,i=0,miss=0;
+  while(miss<items.length){const d=items[i%items.length];i++;const h=d.h*10,w=h*d.c.width/d.c.height;
+    if(y+h>PH-MARGIN||w>inner){miss++;continue}miss=0;
+    const cols=Math.max(1,Math.floor((inner+GAP)/(w+GAP))),rw=cols*w+(cols-1)*GAP,x0=MARGIN+(inner-rw)/2;
+    for(let k=0;k<cols;k++)out.push({d,x:x0+k*(w+GAP),y,w,h});cnt[d.id]+=cols;y+=h+GAP}
+  return {out,cnt}}
+function draw(cv,scale){const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);const L=layout();L.out.forEach(p=>ctx.drawImage(p.d.c,p.x*scale,p.y*scale,p.w*scale,p.h*scale));return L}
+
+function render(){const L=draw($('#pv'),$('#pv').width/PW);
+  const tot=Object.values(L.cnt).reduce((a,b)=>a+b,0);
+  $('#pvtxt').textContent=D.length?(tot?`في الصفحة ${tot} ملصق`:'المقاس كبير على الصفحة، صغّري الارتفاع'):'ارفعي تصميم عشان تطلع المعاينة';
+  $('#list').innerHTML=D.map(d=>{const big=d.c&&d.h*10*d.c.width/d.c.height>PW-2*MARGIN;return `<div class="d" data-id="${d.id}">
+    <div class="th">${d.thumb?`<img src="${d.thumb}" alt="">`:'⏳'}</div>
+    <div class="bd"><div class="nm">${esc(d.name)}</div>
+      <div class="sz">${PRESETS.map(([v,l])=>`<button type="button" data-h="${v}" class="${d.h===v?'on':''}">${l}</button>`).join('')}
+        <label>ارتفاع <input type="number" inputmode="decimal" step="0.1" min="0.5" max="28" value="${d.h}" data-hin> سم</label></div>
+      <div class="row"><label><input type="checkbox" data-bg ${d.auto?'checked':''}> شيل الخلفية البيضاء</label><span class="cnt">${d.c?(big?'أعرض من الصفحة':(L.cnt[d.id]||0)+' ملصق'):''}</span><button type="button" class="rm" data-rm>حذف</button></div>
+    </div></div>`}).join('');
+  $('#tot').textContent=money(PRICE*pages);$('#q').textContent=pages}
+
+$('#file').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';
+  for(const f of fs){if(!/^image\//.test(f.type))continue;const src=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
+    const it={id:'d'+(++seq),name:f.name,src,h:3.5,auto:null};D.push(it);render();try{await prep(it)}catch(err){D=D.filter(x=>x!==it);alert('ما قدرنا نقرأ الصورة: '+f.name)}render()}});
+document.addEventListener('click',async e=>{const card=e.target.closest('.d');const it=card&&D.find(d=>d.id===card.dataset.id);
+  if(it&&e.target.closest('[data-h]')){it.h=+e.target.closest('[data-h]').dataset.h;render()}
+  else if(it&&e.target.closest('[data-rm]')){D=D.filter(d=>d!==it);render()}
+  else if(e.target.closest('[data-q]')){pages=Math.max(1,Math.min(50,pages+ +e.target.closest('[data-q]').dataset.q));render()}});
+document.addEventListener('change',async e=>{const card=e.target.closest('.d');const it=card&&D.find(d=>d.id===card.dataset.id);if(!it)return;
+  if(e.target.matches('[data-hin]')){const v=parseFloat(e.target.value);if(v>0)it.h=Math.min(28,v);render()}
+  if(e.target.matches('[data-bg]')){it.auto=e.target.checked;await prep(it);render()}});
+
+/* ---------- order: build the full-size page, upload to Drive, send order ---------- */
+const post=o=>fetch(HOOK,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(r=>r.json());
+async function upload(b64,name,btn){const CH=1500000,n=Math.max(1,Math.ceil(b64.length/CH)),key='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  for(let i=0;i<n;i++){let ok=false;for(let a=0;a<4&&!ok;a++){try{const r=await post({type:'uvchunk',id:key,i,data:b64.slice(i*CH,(i+1)*CH)});ok=!!(r&&r.ok)}catch(e){await new Promise(z=>setTimeout(z,1500*(a+1)))}}
+    if(!ok)throw new Error('chunk');btn.textContent='جارٍ رفع الصفحة… '+Math.round((i+1)/n*95)+'%'}
+  let r=null;for(let a=0;a<3&&!(r&&r.ok);a++){try{r=await post({type:'uvcommit',id:key,n,mime:'image/png',name})}catch(e){await new Promise(z=>setTimeout(z,2000))}}
+  if(!(r&&r.ok&&r.fid))throw new Error('commit');return r.fid}
+$('#f').addEventListener('submit',async e=>{e.preventDefault();const fm=e.target,msg=$('#msg'),btn=$('#go');const bad=m=>{msg.textContent=m;msg.hidden=false};
+  const name=fm.name.value.trim(),phone=fm.phone.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d+]/g,''),wil=fm.wilaya.value.trim();
+  const L=layout(),tot=L.out.length;
+  if(!D.length)return bad('ارفعي تصميم واحد على الأقل');
+  if(!tot)return bad('المقاس كبير على الصفحة، صغّري الارتفاع');
+  if(!name)return bad('اكتبي اسمك');if(phone.replace(/\D/g,'').length<8)return bad('رقم الهاتف غير صحيح');if(!wil)return bad('اكتبي الولاية والمنطقة');
+  msg.hidden=true;btn.disabled=true;btn.textContent='نجهّز صفحتك…';
+  const ref='Q'+Date.now().toString(36).toUpperCase().slice(-5)+Math.floor(Math.random()*90+10);
+  try{const cv=document.createElement('canvas');cv.width=Math.round(PW*MM);cv.height=Math.round(PH*MM);draw(cv,MM);
+    const b64=cv.toDataURL('image/png').split(',')[1];
+    const fid=await upload(b64,ref+'-A4-x'+pages+'.png',btn);
+    const sizes=D.filter(d=>L.cnt[d.id]).map(d=>d.h+' سم × '+L.cnt[d.id]).join('، ');
+    btn.textContent='نرسل الطلب…';
+    const body=JSON.stringify({ref,name,phone,wilaya:wil+' | 🖨️ مطبعة القيصر',email:'',summary:'طباعة UV A4 (مطبعة القيصر) × '+pages+' ('+money(PRICE)+' ر.ع) · '+tot+' ملصق في الصفحة: '+sizes,total:money(PRICE*pages),discount:'',coupon:'',delivery:'',files:[{fid,name:ref+'-A4-x'+pages+'.png'}]});
+    await fetch(HOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
+    const wa='https://api.whatsapp.com/send?phone='+WA+'&text='+encodeURIComponent('السلام عليكم، أرسلت طلب طباعة UV من مطبعة القيصر\nرقم الطلب: '+ref+'\nالاسم: '+name+'\nعدد الصفحات: '+pages+'\nالمجموع: '+money(PRICE*pages)+' ر.ع');
+    fm.hidden=true;const dn=$('#done');dn.hidden=false;
+    dn.innerHTML=`<div style="font-size:50px">✅</div><h3>وصلنا طلبك وصفحتك</h3><p>رقم الطلب</p><div class="ref">${ref}</div><p class="note">بنتواصل معك لتأكيد الطلب والدفع قبل الطباعة.</p><a class="wa" href="${wa}" target="_blank" rel="noopener">أرسلي رقم الطلب على الواتساب</a>`;
+    dn.scrollIntoView({behavior:'smooth',block:'center'})}
+  catch(err){btn.disabled=false;btn.textContent='إرسال الطلب';bad('تعذّر رفع الصفحة. تأكدي من النت وحاولي مرة ثانية')}});
+render();
+</script>
 </body>
 </html>
