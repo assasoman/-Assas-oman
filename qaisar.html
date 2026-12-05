@@ -173,11 +173,15 @@ function packPage(items,PW,PH,M,G){const inner=PW-2*M,out=[],cnt={},miss={},E=0.
   rects.push({x:M,y,w:inner,h:PH-M-y});
   const auto=items.filter(d=>!(d.n>0));let ac=0;
   const fill=(r,depth)=>{if(r.w<=E||r.h<=E||!auto.length)return;let yy=r.y;
-    while(true){let pick=null;for(let k=0;k<auto.length;k++){const d=auto[(ac+k)%auto.length],s=dims(d);if(s.w<=r.w+E&&yy+s.h<=r.y+r.h+E){pick=d;ac=(ac+k+1)%auto.length;break}}
-      if(!pick)break;const {h,w}=dims(pick),cols=Math.max(1,Math.floor((r.w+G+E)/(w+G))),rw=cols*w+(cols-1)*G,full=depth===0&&Math.abs(r.w-inner)<E;
-      const x0=full?r.x+(r.w-rw)/2:r.x+r.w-rw;for(let i=0;i<cols;i++)put(pick,x0+i*(w+G),yy,w,h);
-      if(depth<2){const lw=full?(r.w-rw)/2-G:r.w-rw-G;if(lw>E){fill({x:r.x,y:yy,w:lw,h},depth+1);if(full)fill({x:r.x+r.w-lw,y:yy,w:lw,h},depth+1)}}
-      yy+=h+G}};
+    const fits=(d,w,h)=>{const s=dims(d);return s.w<=w+E&&s.h<=h+E};
+    while(true){let pick=null;for(let k=0;k<auto.length;k++){const d=auto[(ac+k)%auto.length];if(fits(d,r.w,r.y+r.h-yy)){pick=d;ac=(ac+k+1)%auto.length;break}}
+      if(!pick)break;const {h:rowH,w}=dims(pick),cols=Math.max(1,Math.floor((r.w+G+E)/(w+G)));
+      let x=r.x+r.w;for(let i=0;i<cols;i++){x-=w;put(pick,x,yy,w,rowH);x-=G}
+      /* الفراغ اللي يبقى على طرف الصف: نعبيه بتصاميم ثانية تدخل فيه (والأصغر نرصها فوق بعض) */
+      let guard=0;while(guard++<200){const lw=x+G-r.x-(x+G>r.x?0:0);let got=false;
+        for(let k=0;k<auto.length;k++){const d=auto[k],s=dims(d);if(s.w<=x-r.x+E&&s.h<=rowH+E){const st=Math.max(1,Math.floor((rowH+G+E)/(s.h+G)));x-=s.w;for(let j=0;j<st;j++)put(d,x,yy+j*(s.h+G),s.w,s.h);x-=G;got=true;break}}
+        if(!got)break}
+      yy+=rowH+G}};
   rects.forEach(r=>fill(r,0));
   const bottom=out.reduce((a,p)=>Math.max(a,p.y+p.h),M);
   return {out,cnt,miss,used:out.length?Math.min(1,(bottom-M)/(PH-2*M)):0,auto:auto.length,PW,PH}}
