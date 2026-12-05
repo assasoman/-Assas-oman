@@ -913,7 +913,11 @@ function imgURL(v,name){v=(v||'').trim();if(!v)return FALLBACK_IMG[name]||'';if(
 const SHEET_SNAP={'البكجات':'packs','المطبوعات':'prints','المنتجات':'products','الدورات':'courses'};
 async function loadSheet(name){try{return await loadSheetLive(name)}catch(e){const f=SHEET_SNAP[name];if(!f)throw e;const r=await fetch('data/'+f+'.csv?_='+Date.now(),{cache:'no-store'});if(!r.ok)throw e;const t=await r.text();if(/^\s*</.test(t))throw e;return parseCSV(t)}}
 async function loadSheetLive(name){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);let r;try{r=await fetch('https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:csv&headers=1&sheet='+encodeURIComponent(name)+'&_='+Date.now(),{cache:'no-store',signal:ac.signal})}finally{clearTimeout(tm)}
-  if(!r.ok)throw new Error(r.status);const t=await r.text();if(/^\s*</.test(t))throw new Error('not shared');return parseCSV(t)}
+  if(!r.ok)throw new Error(r.status);const t=await r.text();if(/^\s*</.test(t))throw new Error('not shared');try{localStorage.setItem('shc:'+name,t)}catch(e){}return parseCSV(t)}
+/* عرض سريع: آخر نسخة محفوظة في الجوال، وإلا نسخة الموقع، وبعدها يتحدث من الجدول */
+async function loadSheetFast(name){let t=null;try{t=localStorage.getItem('shc:'+name)}catch(e){}
+  if(!t){const f=SHEET_SNAP[name];if(!f)throw new Error('no snap');const r=await fetch('data/'+f+'.csv');if(!r.ok)throw new Error(r.status);t=await r.text();if(/^\s*</.test(t))throw new Error('bad')}
+  return parseCSV(t)}
 const COURSE_FALLBACK=[{'الاسم':'دورة الكاميو','الوصف المختصر':'إبدأ من الاساس وشوف الفرق🌟','السعر':'10','الموعد':'','رابط الصورة':'course-post.jpg','رابط التسجيل':'','ظاهر':'نعم'}];
 function drawCourses(rows){
     COURSES=rows.map(r=>({id:'k:c:'+encodeURIComponent(r['الاسم'].trim()),name:r['الاسم'].trim(),price:num(r['السعر']),course:1}));
@@ -933,9 +937,9 @@ async function loadCourses(){
   }catch(e){}
 }
 function dbg(t){return;try{const c=document.getElementById('crs');if(c&&c.querySelector('.soon')){const d=document.createElement('div');d.style.cssText='font:11px monospace;color:#999;direction:ltr;margin-top:6px';d.textContent='[v5] '+t;c.appendChild(d)}}catch(_){}}
-async function loadProducts(){
+async function loadProducts(ld){ld=ld||loadSheet;
   try{
-    const [pk,pr,sh]=await Promise.all([loadSheet('البكجات'),loadSheet('المطبوعات'),loadSheet('المنتجات').catch(()=>null)]);
+    const [pk,pr,sh]=await Promise.all([ld('البكجات'),ld('المطبوعات'),ld('المنتجات').catch(()=>null)]);
     if(sh){sh.forEach(r=>{if(r['الاسم'])r['الاسم']=String(r['الاسم']).trim()});const items=sh.filter(r=>r['الاسم']&&shown(r)&&!isNaN(num(r['السعر'])||NaN)).map(r=>{const v0=splitList(r['الخيارات']),v=v0.map(x=>x.split('=')[0].trim()),vi=v0.map(x=>{const k=x.indexOf('=');return k>0?x.slice(k+1).trim():''});const pr=num(r['السعر']),un=String(r['الوحدة']||'حبة').trim(),pn=packN(un),rp=num(r['سعر العميل']),ru=String(r['وحدة العميل']||'').trim()||un,rpn=packN(ru);return {id:'s:'+r['الاسم'],name:r['الاسم'],price:pn>1?pr/pn:pr,unit:pn>1?'حبة':un,...(pn>1?{pack:pn,packPrice:pr,packUnit:un}:{}),...(rp!=null&&!isNaN(rp)&&rp>0?{retail:{price:rpn>1?rp/rpn:rp,unit:rpn>1?'حبة':ru,...(rpn>1?{pack:rpn,packPrice:rp,packUnit:ru}:{})}}:{}),image:imgURL(r['رابط الصورة'],r['الاسم'])||undefined,emoji:(SHOP.find(x=>x.name===r['الاسم'])||{}).emoji||'🎁',...(v.length?{variants:v,sub:'اختر نوع التصميم',...(vi.some(Boolean)?{varImgs:vi}:{})}:{})}});if(items.length)SHOP_ALL=items}
     const prints=[];const _unusedPrints=pr.filter(r=>r['الاسم']&&shown(r)).map(r=>({id:'p:'+r['الاسم'],name:r['الاسم'],sub:r['الوصف المختصر'],price:num(r['السعر']),unit:r['الوحدة']||'حبة',image:imgURL(r['رابط الصورة'],r['الاسم']),art:/فنج/.test(r['الاسم'])?'cup':'uv'}));
     const packs=pk.filter(r=>r['الاسم']&&shown(r)).map(r=>({id:'k:'+r['الاسم'],name:r['الاسم'],sub:r['الوصف المختصر'],price:num(r['السعر']),tag:r['الشارة'],image:imgURL(r['رابط الصورة'],r['الاسم']),
@@ -1333,7 +1337,7 @@ document.querySelectorAll('[data-logo]').forEach(i=>i.src=LOGO);
 document.querySelectorAll('[data-char]').forEach(i=>i.src=CHARS[i.dataset.char]);
 document.querySelectorAll('.wa-general').forEach(a=>a.href='https://api.whatsapp.com/send?phone='+WHATSAPP+'&text='+encodeURIComponent('السلام عليكم، لدي استفسار عن متجر أساس'));
 $('#wanum').textContent='+968 '+WHATSAPP.slice(3,7)+' '+WHATSAPP.slice(7);
-renderMenu();renderRails();renderHeader();loadProducts();loadCourses();
+renderMenu();renderRails();renderHeader();loadProducts(loadSheetFast).finally(()=>loadProducts());loadCourses();
 
 /* welcome popup (once per session) */
 (()=>{const w=document.getElementById('welcome');let seen=false;try{seen=sessionStorage.getItem('asasWelcome')==='1'}catch(e){}
