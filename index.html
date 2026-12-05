@@ -158,7 +158,67 @@ details.uvdet .uvup{margin-top:12px}
 .asst-btn{display:none!important}
 .how.sec2{display:block;background:none;padding:0;box-shadow:none;overflow:visible;border-radius:0}
 .cats [hidden]{display:none}
+
+/* ===== البوابة: مطبعة القيصر / أساس عُمان للتاجرات ===== */
+body.gated{overflow:hidden}
+#gate{position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,#FFF1F6,#F6EEFC);overflow:auto;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+#gate[hidden]{display:none}
+#gate .gw{width:100%;max-width:460px}
+#gate h1{font-size:26px;font-weight:800;text-align:center;margin:0 0 6px}
+#gate .gs{text-align:center;color:var(--muted);font-size:15px;margin:0 0 22px}
+#gate .door{display:flex;align-items:center;gap:16px;width:100%;background:#fff;border:0;border-radius:26px;padding:16px;margin-bottom:14px;box-shadow:0 16px 40px -22px rgba(60,20,80,.45);cursor:pointer;font:inherit;color:var(--ink);text-align:right;text-decoration:none}
+#gate .door img{width:84px;height:84px;border-radius:50%;object-fit:contain;flex:none;background:#fff}
+#gate .door b{display:block;font-size:20px;font-weight:800}
+#gate .door small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+#gate .door i{margin-inline-start:auto;font-style:normal;font-size:26px;color:#B9B2C2}
+#gate .door.q b{color:#6E2A9E}#gate .door.a b{color:#C42F6A}
+#gate .lockc{background:#fff;border-radius:32px;padding:32px 22px 22px;text-align:center;box-shadow:0 24px 60px -26px rgba(196,47,106,.45)}
+#gate .lk{width:132px;height:132px;margin:0 auto 14px;border-radius:36px;background:#fff;border:4px solid #F8D3E1;box-shadow:0 0 0 10px #FFF1F6;display:grid;place-items:center}
+#gate .lk img{width:110px;height:110px;border-radius:50%}
+#gate .lockc h2{font-size:24px;font-weight:800;margin:6px 0 4px}
+#gate .lockc p{color:var(--muted);font-size:15px;margin:0 0 18px}
+#gate input{width:100%;height:58px;border-radius:18px;border:2px solid #F1DCE5;background:#FBF6F8;text-align:center;font:inherit;font-size:22px;letter-spacing:2px;direction:ltr;outline:none}
+#gate input:focus{border-color:#E84A84;background:#fff}
+#gate .go{width:100%;height:56px;margin-top:12px;border:0;border-radius:18px;background:#C42F6A;color:#fff;font:inherit;font-weight:800;font-size:18px;cursor:pointer}
+#gate .err{color:#C0392B;font-weight:700;font-size:14px;margin:10px 0 0}
+#gate .shake{animation:gsh .35s}
+@keyframes gsh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#gate .lnk{display:inline-block;margin-top:14px;font-size:14px;color:#C42F6A;font-weight:700;background:none;border:0;font-family:inherit;cursor:pointer;padding:6px}
 </style></head><body>
+
+<div id="gate" hidden>
+  <div class="gw" id="gdoors">
+    <h1>أهلًا وسهلًا</h1>
+    <p class="gs">اختاري القسم اللي تبينه</p>
+    <a class="door q" href="qaisar.html"><img src="img/qaisar-logo.webp" alt=""><span><b>مطبعة القيصر</b><small>طباعة · دورات · مكتبة</small></span><i aria-hidden="true">‹</i></a>
+    <button type="button" class="door a" id="gopen"><img src="img/c/logo.webp" alt=""><span><b>أساس عُمان</b><small>للتاجرات فقط · بالرمز 🔒</small></span><i aria-hidden="true">‹</i></button>
+  </div>
+  <div class="gw" id="glock" hidden>
+    <form class="lockc" id="gform" novalidate>
+      <div class="lk"><img src="img/c/logo.webp" alt="شعار أساس عُمان"></div>
+      <h2>أساس عُمان للتاجرات</h2>
+      <p>أدخلي رمز التاجرة اللي وصلك من أساس</p>
+      <input name="c" id="gcode" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="رمز التاجرة" placeholder="••••••">
+      <p class="err" id="gerr" style="color:#C0392B" hidden>الرمز غير صحيح، جربي مرة ثانية</p>
+      <button class="go" type="submit">دخول</button>
+      <a class="lnk" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=96892079057&text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%86%D8%A7%20%D8%AA%D8%A7%D8%AC%D8%B1%D8%A9%20%D9%88%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%AD%D8%B5%D9%88%D9%84%20%D8%B9%D9%84%D9%89%20%D8%B1%D9%85%D8%B2%20%D8%A3%D8%B3%D8%A7%D8%B3%20%D8%B9%D9%8F%D9%85%D8%A7%D9%86">ما عندك رمز؟ تواصلي معنا</a><br>
+      <button type="button" class="lnk" id="gback" style="color:var(--muted)">→ رجوع</button>
+    </form>
+  </div>
+</div>
+<script>
+(function(){
+  const G=document.getElementById('gate'),D=document.getElementById('gdoors'),L=document.getElementById('glock');
+  function tj(){try{return localStorage.getItem('asas-tajir')==='1'}catch(e){return false}}
+  function view(v){D.hidden=v!=='doors';L.hidden=v!=='lock';if(v==='lock')setTimeout(()=>{const i=document.getElementById('gcode');i&&i.focus()},150)}
+  window.gateShow=function(v){G.hidden=false;document.body.classList.add('gated');view(v||'doors')};
+  window.gateHide=function(){G.hidden=true;document.body.classList.remove('gated')};
+  const home=/[?&]home\b/.test(location.search);
+  if(!tj()||home)gateShow('doors');
+  document.getElementById('gopen').onclick=()=>{if(tj()){gateHide();if(home)history.replaceState(null,'',location.pathname)}else view('lock')};
+  document.getElementById('gback').onclick=()=>view('doors');
+})();
+</script>
 
 <meta name="description" content="أساس عُمان: بكجات وملفات قص للكاميو للمناسبات، طباعة UV، دورات الكاميو، ومطبوعات وتوزيعات.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -680,7 +740,8 @@ footer .kidrow img{height:130px;width:auto}
     </div>
     <nav class="flinks2" aria-label="روابط">
       <a href="lucky.html">عجلة الحظ</a>
-      <button type="button" data-tjin>ملحقات التجار</button>
+      <a href="qaisar.html">مطبعة القيصر</a>
+      <button type="button" data-tjout>تسجيل الخروج</button>
       <button type="button" data-bn="myord">طلباتي</button>
     </nav>
     <div class="made">جميع الحقوق محفوظة لدى <b dir="ltr">assas.oman</b> © 2026</div>
@@ -1105,6 +1166,7 @@ async function submitOrder(form){
   }
 }
 document.addEventListener('submit',e=>{if(e.target.id==='ordform'){e.preventDefault();submitOrder(e.target)}
+  if(e.target.id==='gform'){e.preventDefault();const f=e.target,v=f.elements.c.value;if(tjHash(v)===TJ_H){tajirSet(true);f.reset();$('#gerr').hidden=true;gateHide();if(/[?&]home\b/.test(location.search))history.replaceState(null,'',location.pathname);toast('أهلًا بكِ في أساس عُمان 🏪')}else{$('#gerr').hidden=false;f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}return}
   if(e.target.id==='tjf'){e.preventDefault();const v=e.target.elements.c.value;if(tjHash(v)===TJ_H){tajirSet(true);closeAll();toast('أهلًا بكِ 🏪 ظهرت لكِ ملحقات التجار بأسعار الجملة');setTimeout(()=>{const a=document.getElementById('addons');if(a)a.scrollIntoView({behavior:'smooth'})},350)}else{const m=$('#tjmsg');m.textContent='الرمز غير صحيح';m.hidden=false}}});
 
 /* ---------- UV upload ---------- */
@@ -1178,8 +1240,8 @@ document.addEventListener('click',e=>{
   if(x=g('[data-scat]')){schCat=x.dataset.scat;renderRails();return}
   if(x=g('[data-store]')){openStore(x.dataset.store||null);return}
   if(x=g('[data-rc]')){rcPick(x.dataset.rc);return}
-  if(x=g('[data-tjin]')){tajirLogin();return}
-  if(x=g('[data-tjout]')){tajirSet(false);toast('تم الخروج من وضع التاجرات');return}
+  if(x=g('[data-tjin]')){closeAll();gateShow('lock');return}
+  if(x=g('[data-tjout]')){tajirSet(false);closeAll();gateShow('doors');return}
   if(x=g('[data-stsel]')){const sc=$('#sheet .in')?.scrollTop||0;openStore(x.dataset.stsel);return}
   if(x=g('[data-asst]')){closeAll();const b=document.getElementById('asstBtn');if(b)b.click();return}
   if(x=g('[data-go]')){closeAll();document.getElementById(x.dataset.go).scrollIntoView({behavior:'smooth'});return}
