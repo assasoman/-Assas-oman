@@ -99,7 +99,7 @@ header a{margin-inline-start:auto;color:var(--mut);font-size:14px;font-weight:60
 
   <section class="step">
     <h2><i>2</i>شوفي صفحتك</h2>
-    <div class="pv"><canvas id="pv" width="420" height="594" aria-label="معاينة صفحة A4"></canvas><p id="pvtxt">ارفعي تصميم عشان تطلع المعاينة</p></div>
+    <div class="pv"><canvas id="pv" width="420" height="594" aria-label="معاينة صفحة A4"></canvas><p id="pvtxt">ارفعي تصميم عشان تطلع المعاينة</p><p id="upst" class="note" hidden></p></div>
   </section>
 
   <section class="step" id="order">
@@ -166,7 +166,7 @@ function render(){const L=draw($('#pv'),$('#pv').width/PW);
         <label>ارتفاع <input type="number" inputmode="decimal" step="0.1" min="0.5" max="28" value="${d.h}" data-hin> سم</label></div>
       <div class="row"><label><input type="checkbox" data-bg ${d.auto?'checked':''}> شيل الخلفية البيضاء</label><span class="cnt">${d.c?(big?'أعرض من الصفحة':(L.cnt[d.id]||0)+' ملصق'):''}</span><button type="button" class="rm" data-rm>حذف</button></div>
     </div></div>`}).join('');
-  $('#tot').textContent=money(PRICE*pages);$('#q').textContent=pages}
+  $('#tot').textContent=money(PRICE*pages);$('#q').textContent=pages;if(UP.st&&UP.sig!==sig()){UP={sig:'',p:null,fid:null,pc:0,st:''}}upShow()}
 
 $('#file').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';
   for(const f of fs){if(!/^image\//.test(f.type))continue;const src=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
@@ -181,11 +181,24 @@ document.addEventListener('change',async e=>{const card=e.target.closest('.d');c
 
 /* ---------- order: build the full-size page, upload to Drive, send order ---------- */
 const post=o=>fetch(HOOK,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(r=>r.json());
-async function upload(b64,name,btn){const CH=1500000,n=Math.max(1,Math.ceil(b64.length/CH)),key='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+async function upload(b64,name,btn,onp){const CH=1500000,n=Math.max(1,Math.ceil(b64.length/CH)),key='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   for(let i=0;i<n;i++){let ok=false;for(let a=0;a<4&&!ok;a++){try{const r=await post({type:'uvchunk',id:key,i,data:b64.slice(i*CH,(i+1)*CH)});ok=!!(r&&r.ok)}catch(e){await new Promise(z=>setTimeout(z,1500*(a+1)))}}
-    if(!ok)throw new Error('chunk');btn.textContent='جارٍ رفع الصفحة… '+Math.round((i+1)/n*95)+'%'}
+    if(!ok)throw new Error('chunk');const pc=Math.round((i+1)/n*95);if(btn)btn.textContent='جارٍ رفع الصفحة… '+pc+'%';if(onp)onp(pc)}
   let r=null;for(let a=0;a<3&&!(r&&r.ok);a++){try{r=await post({type:'uvcommit',id:key,n,mime:'image/png',name})}catch(e){await new Promise(z=>setTimeout(z,2000))}}
   if(!(r&&r.ok&&r.fid))throw new Error('commit');return r.fid}
+/* نبدأ نرفع الصفحة من ورا أول ما تبدأ الزبونة تعبي بياناتها، عشان الإرسال يصير أسرع */
+let UP={sig:'',p:null,fid:null,pc:0,st:''};
+const sig=()=>JSON.stringify(D.map(d=>[d.id,d.h,d.auto,!!d.c]));
+function upShow(){const e=$('#upst');if(!UP.st){e.hidden=true;return}e.hidden=false;e.style.color=UP.st==='err'?'var(--err)':UP.st==='ok'?'var(--ok)':'';
+  e.textContent=UP.st==='up'?'⏳ نرفع صفحتك من الحين… '+UP.pc+'% (كملي بياناتك)':UP.st==='ok'?'✓ صفحتك جاهزة ومرفوعة':'تعذّر الرفع، بنحاول مرة ثانية عند الإرسال'}
+function preUpload(){const L=layout();if(!L.out.length||D.some(d=>!d.c))return null;const k=sig();if(UP.sig===k&&UP.p&&UP.st!=='err')return UP.p;
+  const me={sig:k,p:null,fid:null,pc:0,st:'up'};UP=me;upShow();
+  me.p=(async()=>{await new Promise(r=>setTimeout(r,30));const cv=document.createElement('canvas');cv.width=Math.round(PW*MM);cv.height=Math.round(PH*MM);draw(cv,MM);
+    const b64=cv.toDataURL('image/png').split(',')[1];
+    try{const fid=await upload(b64,'Q-'+Date.now().toString(36)+'-A4.png',null,pc=>{me.pc=pc;if(UP===me)upShow()});me.fid=fid;me.st='ok';me.cnt=L.cnt;me.tot=L.out.length;if(UP===me)upShow();return me}
+    catch(err){me.st='err';if(UP===me)upShow();throw err}})();
+  me.p.catch(()=>{});return me.p}
+document.addEventListener('focusin',e=>{if(e.target.closest('#f'))preUpload()});
 $('#f').addEventListener('submit',async e=>{e.preventDefault();const fm=e.target,msg=$('#msg'),btn=$('#go');const bad=m=>{msg.textContent=m;msg.hidden=false};
   const name=fm.name.value.trim(),phone=fm.phone.value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d+]/g,''),wil=fm.wilaya.value.trim();
   const L=layout(),tot=L.out.length;
@@ -194,9 +207,9 @@ $('#f').addEventListener('submit',async e=>{e.preventDefault();const fm=e.target
   if(!name)return bad('اكتبي اسمك');if(phone.replace(/\D/g,'').length<8)return bad('رقم الهاتف غير صحيح');if(!wil)return bad('اكتبي الولاية والمنطقة');
   msg.hidden=true;btn.disabled=true;btn.textContent='نجهّز صفحتك…';
   const ref='Q'+Date.now().toString(36).toUpperCase().slice(-5)+Math.floor(Math.random()*90+10);
-  try{const cv=document.createElement('canvas');cv.width=Math.round(PW*MM);cv.height=Math.round(PH*MM);draw(cv,MM);
-    const b64=cv.toDataURL('image/png').split(',')[1];
-    const fid=await upload(b64,ref+'-A4-x'+pages+'.png',btn);
+  try{let pr=preUpload();const tk=setInterval(()=>{if(UP.st==='up')btn.textContent='جارٍ رفع الصفحة… '+UP.pc+'%'},400);
+    let r;try{r=await pr}catch(err){pr=preUpload();r=await pr}finally{clearInterval(tk)}
+    const fid=r.fid;
     const sizes=D.filter(d=>L.cnt[d.id]).map(d=>d.h+' سم × '+L.cnt[d.id]).join('، ');
     btn.textContent='نرسل الطلب…';
     const body=JSON.stringify({ref,name,phone,wilaya:wil+' | 🖨️ مطبعة القيصر',email:'',summary:'طباعة UV A4 (مطبعة القيصر) × '+pages+' ('+money(PRICE)+' ر.ع) · '+tot+' ملصق في الصفحة: '+sizes,total:money(PRICE*pages),discount:'',coupon:'',delivery:'',files:[{fid,name:ref+'-A4-x'+pages+'.png'}]});
