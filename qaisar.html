@@ -73,6 +73,18 @@ header a{margin-inline-start:auto;color:var(--mut);font-size:14px;font-weight:60
 .done .ref{font-size:20px;font-weight:700;direction:ltr}
 .wa{display:inline-flex;align-items:center;gap:8px;background:#1E9E52;color:#fff;font-weight:700;padding:12px 22px;border-radius:999px;text-decoration:none}
 [hidden]{display:none!important}
+.psz{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:300px}
+.psz button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center}
+.psz button b{font-size:18px}.psz button span{font-size:13px;color:var(--mut);font-weight:600}
+.psz button.on{border-color:var(--p);background:var(--ps)}.psz button.on span{color:var(--pd)}
+.meter{width:100%;max-width:300px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--p);border-radius:5px;transition:width .2s}
+.meter.warn i{background:#E08A00}.meter.full i{background:var(--err)}
+.warns{width:100%;max-width:340px;display:flex;flex-direction:column;gap:6px}
+.warns p{font-size:13px;font-weight:600;border-radius:12px;padding:8px 12px;background:#FFF4E0;color:#8A5A00;text-align:center}
+.warns p.bad{background:#FDECEC;color:var(--err)}
+.nn{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.nn input{width:64px;border:1.5px solid var(--line);border-radius:10px;padding:5px 6px;text-align:center;direction:ltr}
 </style>
 </head>
 <body>
@@ -87,7 +99,7 @@ header a{margin-inline-start:auto;color:var(--mut);font-size:14px;font-weight:60
     <h1>طباعة <em>UV</em> لكل الأسطح</h1>
     <p>ستيكرات تلصقينها وتثبت على الزجاج، الفناجين والسيراميك، الخشب، المعدن، البلاستيك، والعلب. <b>ماعدا القماش.</b></p>
     <div class="chips"><span>💧 ضد الماء</span><span>🛡️ ضد الخدش</span><span>✂️ بدون خلفية</span><span>🌈 ألوان لامعة</span></div>
-    <div class="price"><b>2.500 ر.ع</b><span>للصفحة A4 · عدد الملصقات يعتمد على حجم الاستكر</span></div>
+    <div class="price"><b>2.500 ر.ع</b><span>للصفحة A4 · و3.500 ر.ع للـA3 · عدد الملصقات يعتمد على حجم الاستكر</span></div>
   </section>
 
   <section class="step">
@@ -99,7 +111,8 @@ header a{margin-inline-start:auto;color:var(--mut);font-size:14px;font-weight:60
 
   <section class="step">
     <h2><i>2</i>شوفي صفحتك</h2>
-    <div class="pv"><canvas id="pv" width="420" height="594" aria-label="معاينة صفحة A4"></canvas><p id="pvtxt">ارفعي تصميم عشان تطلع المعاينة</p><p id="upst" class="note" hidden></p></div>
+    <div class="pv"><div class="psz" role="radiogroup" aria-label="مقاس الصفحة"><button type="button" class="on" data-sz="A4"><b>A4</b><span>2.500 ر.ع</span></button><button type="button" data-sz="A3"><b>A3</b><span>3.500 ر.ع</span></button></div>
+      <canvas id="pv" width="420" height="594" aria-label="معاينة الصفحة"></canvas><div class="meter" id="meter"><i></i></div><div class="warns" id="warns"></div><p id="pvtxt">ارفعي تصميم عشان تطلع المعاينة</p><p id="upst" class="note" hidden></p></div>
   </section>
 
   <section class="step" id="order">
@@ -120,8 +133,9 @@ header a{margin-inline-start:auto;color:var(--mut);font-size:14px;font-weight:60
 
 <script>
 const HOOK='https://script.google.com/macros/s/AKfycbyRaK36iO3v2H8EYav7cav-3jMJb8ODf5NdNOsoJB-H3uh7VYFFZ1s-ynOgeNbRe7II/exec';
-const WA='96892079057',PRICE=2.5;
-const PW=210,PH=297,MARGIN=6,GAP=3,DPI=300,MM=DPI/25.4;
+const WA='96892079057',SIZES={A4:{w:210,h:297,price:2.5},A3:{w:297,h:420,price:3.5}};let SZ='A4';
+const MARGIN=6,GAP=3,DPI=300,MM=DPI/25.4;
+const pw=()=>SIZES[SZ].w,ph=()=>SIZES[SZ].h,PRICE_=()=>SIZES[SZ].price;
 const PRESETS=[[3.5,'فنجان · 3.5 سم'],[1.2,'داخل الفنجان · 1.2 سم']];
 const $=s=>document.querySelector(s);
 let D=[],pages=1,seq=0;
@@ -147,36 +161,48 @@ async function prep(it){const img=await loadImg(it.src);const MAX=2000,s=Math.mi
   it.c=trim(c);it.thumb=it.c.toDataURL('image/png');}
 
 /* ---------- layout: rows, cycling designs, each row one design ---------- */
-function layout(){const items=D.filter(d=>d.c&&d.h>0);const out=[];const cnt={};items.forEach(d=>cnt[d.id]=0);if(!items.length)return {out,cnt};
-  const inner=PW-2*MARGIN;let y=MARGIN,i=0,miss=0;
-  while(miss<items.length){const d=items[i%items.length];i++;const h=d.h*10,w=h*d.c.width/d.c.height;
-    if(y+h>PH-MARGIN||w>inner){miss++;continue}miss=0;
-    const cols=Math.max(1,Math.floor((inner+GAP)/(w+GAP))),rw=cols*w+(cols-1)*GAP,x0=MARGIN+(inner-rw)/2;
-    for(let k=0;k<cols;k++)out.push({d,x:x0+k*(w+GAP),y,w,h});cnt[d.id]+=cols;y+=h+GAP}
-  return {out,cnt}}
+/* التصاميم اللي لها عدد محدد تنحط أول، والباقي (تلقائي) يعبي المساحة الباقية */
+function layout(){const PW=pw(),PH=ph(),inner=PW-2*MARGIN,items=D.filter(d=>d.c&&d.h>0),out=[],cnt={},miss={};items.forEach(d=>cnt[d.id]=0);
+  let y=MARGIN;const dims=d=>{const h=d.h*10;return {h,w:h*d.c.width/d.c.height}};
+  const row=(d,k)=>{const {h,w}=dims(d),cols=Math.max(1,Math.floor((inner+GAP)/(w+GAP))),m=Math.min(cols,k),rw=m*w+(m-1)*GAP,x0=MARGIN+(inner-rw)/2;
+    for(let i=0;i<m;i++)out.push({d,x:x0+i*(w+GAP),y,w,h});cnt[d.id]+=m;y+=h+GAP;return m};
+  for(const d of items.filter(d=>d.n>0)){const {h,w}=dims(d);let left=d.n;if(w>inner){miss[d.id]=left;continue}
+    while(left>0&&y+h<=PH-MARGIN+0.01)left-=row(d,left);if(left>0)miss[d.id]=left}
+  const auto=items.filter(d=>!(d.n>0));let i=0,skip=0;
+  while(auto.length&&skip<auto.length){const d=auto[i%auto.length];i++;const {h,w}=dims(d);if(y+h>PH-MARGIN+0.01||w>inner){skip++;continue}skip=0;row(d,1e9)}
+  const used=Math.min(1,Math.max(0,(y-GAP-MARGIN)/(PH-2*MARGIN)));
+  return {out,cnt,miss,used:out.length?used:0,PW,PH,auto:auto.length}}
 function draw(cv,scale){const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);const L=layout();L.out.forEach(p=>ctx.drawImage(p.d.c,p.x*scale,p.y*scale,p.w*scale,p.h*scale));return L}
 
-function render(){const L=draw($('#pv'),$('#pv').width/PW);
+function render(){const cv=$('#pv');cv.height=Math.round(cv.width*ph()/pw());const L=draw(cv,cv.width/pw());
+  const m=$('#meter'),pc=Math.round(L.used*100);m.querySelector('i').style.width=pc+'%';m.className='meter'+(Object.keys(L.miss).length?' full':pc>=85&&!L.auto?' warn':'');m.hidden=!D.length;
+  const W=[];D.forEach(d=>{if(L.miss[d.id])W.push(`<p class="bad">«${esc(d.name)}»: ما دخل ${L.miss[d.id]} من ${d.n} · الصفحة امتلأت. قللي العدد أو الارتفاع${SZ==='A4'?'، أو اختاري A3':''}</p>`)});
+  if(!W.length&&D.length&&!L.auto&&pc>=85)W.push(`<p>الصفحة قريب تمتلي (${pc}٪)</p>`);
+  if(!W.length&&D.length&&!L.auto&&pc<85&&L.out.length)W.push(`<p>باقي مكان في الصفحة (${100-pc}٪) · تقدرين تزيدين العدد أو تخلين تصميم «تلقائي» يعبيها</p>`);
+  $('#warns').innerHTML=W.join('');
   const tot=Object.values(L.cnt).reduce((a,b)=>a+b,0);
-  $('#pvtxt').textContent=D.length?(tot?`في الصفحة ${tot} ملصق`:'المقاس كبير على الصفحة، صغّري الارتفاع'):'ارفعي تصميم عشان تطلع المعاينة';
-  $('#list').innerHTML=D.map(d=>{const big=d.c&&d.h*10*d.c.width/d.c.height>PW-2*MARGIN;return `<div class="d" data-id="${d.id}">
+  $('#pvtxt').textContent=D.length?(tot?`في الصفحة ${tot} ملصق · ${SZ}`:'المقاس كبير على الصفحة، صغّري الارتفاع'):'ارفعي تصميم عشان تطلع المعاينة';
+  $('#list').innerHTML=D.map(d=>{const big=d.c&&d.h*10*d.c.width/d.c.height>pw()-2*MARGIN;return `<div class="d" data-id="${d.id}">
     <div class="th">${d.thumb?`<img src="${d.thumb}" alt="">`:'⏳'}</div>
     <div class="bd"><div class="nm">${esc(d.name)}</div>
       <div class="sz">${PRESETS.map(([v,l])=>`<button type="button" data-h="${v}" class="${d.h===v?'on':''}">${l}</button>`).join('')}
-        <label>ارتفاع <input type="number" inputmode="decimal" step="0.1" min="0.5" max="28" value="${d.h}" data-hin> سم</label></div>
-      <div class="row"><label><input type="checkbox" data-bg ${d.auto?'checked':''}> شيل الخلفية البيضاء</label><span class="cnt">${d.c?(big?'أعرض من الصفحة':(L.cnt[d.id]||0)+' ملصق'):''}</span><button type="button" class="rm" data-rm>حذف</button></div>
+        <label>ارتفاع <input type="number" inputmode="decimal" step="0.1" min="0.5" max="40" value="${d.h}" data-hin> سم</label></div>
+      <div class="nn">العدد <input type="number" inputmode="numeric" min="1" placeholder="تلقائي" value="${d.n||''}" data-nin><span>${d.n?'':'(يعبي المكان الباقي)'}</span></div>
+      <div class="row"><label><input type="checkbox" data-bg ${d.auto?'checked':''}> شيل الخلفية البيضاء</label><span class="cnt">${d.c?(big?'أعرض من الصفحة':(L.cnt[d.id]||0)+(d.n?' من '+d.n:'')+' ملصق'):''}</span><button type="button" class="rm" data-rm>حذف</button></div>
     </div></div>`}).join('');
-  $('#tot').textContent=money(PRICE*pages);$('#q').textContent=pages;if(UP.st&&UP.sig!==sig()){UP={sig:'',p:null,fid:null,pc:0,st:''}}upShow()}
+  $('#tot').textContent=money(PRICE_()*pages);$('#q').textContent=pages;if(UP.st&&UP.sig!==sig()){UP={sig:'',p:null,fid:null,pc:0,st:''}}upShow()}
 
 $('#file').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';
   for(const f of fs){if(!/^image\//.test(f.type))continue;const src=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
-    const it={id:'d'+(++seq),name:f.name,src,h:3.5,auto:null};D.push(it);render();try{await prep(it)}catch(err){D=D.filter(x=>x!==it);alert('ما قدرنا نقرأ الصورة: '+f.name)}render()}});
+    const it={id:'d'+(++seq),name:f.name,src,h:3.5,auto:null,n:null};D.push(it);render();try{await prep(it)}catch(err){D=D.filter(x=>x!==it);alert('ما قدرنا نقرأ الصورة: '+f.name)}render()}});
 document.addEventListener('click',async e=>{const card=e.target.closest('.d');const it=card&&D.find(d=>d.id===card.dataset.id);
   if(it&&e.target.closest('[data-h]')){it.h=+e.target.closest('[data-h]').dataset.h;render()}
   else if(it&&e.target.closest('[data-rm]')){D=D.filter(d=>d!==it);render()}
+  else if(e.target.closest('[data-sz]')){SZ=e.target.closest('[data-sz]').dataset.sz;document.querySelectorAll('[data-sz]').forEach(b=>b.classList.toggle('on',b.dataset.sz===SZ));render()}
   else if(e.target.closest('[data-q]')){pages=Math.max(1,Math.min(50,pages+ +e.target.closest('[data-q]').dataset.q));render()}});
 document.addEventListener('change',async e=>{const card=e.target.closest('.d');const it=card&&D.find(d=>d.id===card.dataset.id);if(!it)return;
-  if(e.target.matches('[data-hin]')){const v=parseFloat(e.target.value);if(v>0)it.h=Math.min(28,v);render()}
+  if(e.target.matches('[data-hin]')){const v=parseFloat(e.target.value);if(v>0)it.h=Math.min(40,v);render()}
+  if(e.target.matches('[data-nin]')){const v=parseInt(String(e.target.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));it.n=v>0?Math.min(999,v):null;render()}
   if(e.target.matches('[data-bg]')){it.auto=e.target.checked;await prep(it);render()}});
 
 /* ---------- order: build the full-size page, upload to Drive, send order ---------- */
@@ -188,14 +214,14 @@ async function upload(b64,name,btn,onp){const CH=1500000,n=Math.max(1,Math.ceil(
   if(!(r&&r.ok&&r.fid))throw new Error('commit');return r.fid}
 /* نبدأ نرفع الصفحة من ورا أول ما تبدأ الزبونة تعبي بياناتها، عشان الإرسال يصير أسرع */
 let UP={sig:'',p:null,fid:null,pc:0,st:''};
-const sig=()=>JSON.stringify(D.map(d=>[d.id,d.h,d.auto,!!d.c]));
+const sig=()=>JSON.stringify([SZ,D.map(d=>[d.id,d.h,d.auto,d.n,!!d.c])]);
 function upShow(){const e=$('#upst');if(!UP.st){e.hidden=true;return}e.hidden=false;e.style.color=UP.st==='err'?'var(--err)':UP.st==='ok'?'var(--ok)':'';
   e.textContent=UP.st==='up'?'⏳ نرفع صفحتك من الحين… '+UP.pc+'% (كملي بياناتك)':UP.st==='ok'?'✓ صفحتك جاهزة ومرفوعة':'تعذّر الرفع، بنحاول مرة ثانية عند الإرسال'}
 function preUpload(){const L=layout();if(!L.out.length||D.some(d=>!d.c))return null;const k=sig();if(UP.sig===k&&UP.p&&UP.st!=='err')return UP.p;
   const me={sig:k,p:null,fid:null,pc:0,st:'up'};UP=me;upShow();
-  me.p=(async()=>{await new Promise(r=>setTimeout(r,30));const cv=document.createElement('canvas');cv.width=Math.round(PW*MM);cv.height=Math.round(PH*MM);draw(cv,MM);
+  me.p=(async()=>{await new Promise(r=>setTimeout(r,30));const cv=document.createElement('canvas');cv.width=Math.round(pw()*MM);cv.height=Math.round(ph()*MM);draw(cv,MM);
     const b64=cv.toDataURL('image/png').split(',')[1];
-    try{const fid=await upload(b64,'Q-'+Date.now().toString(36)+'-A4.png',null,pc=>{me.pc=pc;if(UP===me)upShow()});me.fid=fid;me.st='ok';me.cnt=L.cnt;me.tot=L.out.length;if(UP===me)upShow();return me}
+    try{const fid=await upload(b64,'Q-'+Date.now().toString(36)+'-'+SZ+'.png',null,pc=>{me.pc=pc;if(UP===me)upShow()});me.fid=fid;me.st='ok';me.cnt=L.cnt;me.tot=L.out.length;if(UP===me)upShow();return me}
     catch(err){me.st='err';if(UP===me)upShow();throw err}})();
   me.p.catch(()=>{});return me.p}
 document.addEventListener('focusin',e=>{if(e.target.closest('#f'))preUpload()});
@@ -204,6 +230,7 @@ $('#f').addEventListener('submit',async e=>{e.preventDefault();const fm=e.target
   const L=layout(),tot=L.out.length;
   if(!D.length)return bad('ارفعي تصميم واحد على الأقل');
   if(!tot)return bad('المقاس كبير على الصفحة، صغّري الارتفاع');
+  if(Object.keys(L.miss).length)return bad('فيه ملصقات ما دخلت الصفحة. قللي العدد أو الارتفاع'+(SZ==='A4'?'، أو اختاري A3':''));
   if(!name)return bad('اكتبي اسمك');if(phone.replace(/\D/g,'').length<8)return bad('رقم الهاتف غير صحيح');if(!wil)return bad('اكتبي الولاية والمنطقة');
   msg.hidden=true;btn.disabled=true;btn.textContent='نجهّز صفحتك…';
   const ref='Q'+Date.now().toString(36).toUpperCase().slice(-5)+Math.floor(Math.random()*90+10);
@@ -212,9 +239,9 @@ $('#f').addEventListener('submit',async e=>{e.preventDefault();const fm=e.target
     const fid=r.fid;
     const sizes=D.filter(d=>L.cnt[d.id]).map(d=>d.h+' سم × '+L.cnt[d.id]).join('، ');
     btn.textContent='نرسل الطلب…';
-    const body=JSON.stringify({ref,name,phone,wilaya:wil+' | 🖨️ مطبعة القيصر',email:'',summary:'طباعة UV A4 (مطبعة القيصر) × '+pages+' ('+money(PRICE)+' ر.ع) · '+tot+' ملصق في الصفحة: '+sizes,total:money(PRICE*pages),discount:'',coupon:'',delivery:'',files:[{fid,name:ref+'-A4-x'+pages+'.png'}]});
+    const body=JSON.stringify({ref,name,phone,wilaya:wil+' | 🖨️ مطبعة القيصر',email:'',summary:'طباعة UV '+SZ+' (مطبعة القيصر) × '+pages+' ('+money(PRICE_())+' ر.ع) · '+tot+' ملصق في الصفحة: '+sizes,total:money(PRICE_()*pages),discount:'',coupon:'',delivery:'',files:[{fid,name:ref+'-'+SZ+'-x'+pages+'.png'}]});
     await fetch(HOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body});
-    const wa='https://api.whatsapp.com/send?phone='+WA+'&text='+encodeURIComponent('السلام عليكم، أرسلت طلب طباعة UV من مطبعة القيصر\nرقم الطلب: '+ref+'\nالاسم: '+name+'\nعدد الصفحات: '+pages+'\nالمجموع: '+money(PRICE*pages)+' ر.ع');
+    const wa='https://api.whatsapp.com/send?phone='+WA+'&text='+encodeURIComponent('السلام عليكم، أرسلت طلب طباعة UV من مطبعة القيصر\nرقم الطلب: '+ref+'\nالاسم: '+name+'\nالمقاس: '+SZ+'\nعدد الصفحات: '+pages+'\nالمجموع: '+money(PRICE_()*pages)+' ر.ع');
     fm.hidden=true;const dn=$('#done');dn.hidden=false;
     dn.innerHTML=`<div style="font-size:50px">✅</div><h3>وصلنا طلبك وصفحتك</h3><p>رقم الطلب</p><div class="ref">${ref}</div><p class="note">بنتواصل معك لتأكيد الطلب والدفع قبل الطباعة.</p><a class="wa" href="${wa}" target="_blank" rel="noopener">أرسلي رقم الطلب على الواتساب</a>`;
     dn.scrollIntoView({behavior:'smooth',block:'center'})}

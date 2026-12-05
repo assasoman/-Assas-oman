@@ -227,6 +227,10 @@ body[data-view="uv"] main>#uv,body[data-view="courses"] main>#courses,body[data-
 .uvpvw{display:flex;flex-direction:column;align-items:center;gap:6px}
 .uvpvw canvas{width:100%;max-width:260px;border-radius:6px;box-shadow:0 10px 26px -12px rgba(60,20,60,.4);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='8' height='8' fill='%23f6f1f4'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23f6f1f4'/%3E%3C/svg%3E")}
 .uvpvw p{font-size:13px;color:var(--muted);margin:0}
+.uvmeter{width:100%;max-width:260px;height:10px;border-radius:5px;background:#F2E4EA;overflow:hidden}.uvmeter i{display:block;height:100%;background:var(--pink);border-radius:5px}
+.uvmeter.warn i{background:#E08A00}.uvmeter.full i{background:#B42318}
+.uvwarns{width:100%;display:flex;flex-direction:column;gap:6px}.uvwarns p{font-size:12.5px!important;font-weight:700;border-radius:12px;padding:8px 12px;background:#FFF4E0;color:#8A5A00!important;text-align:center}.uvwarns p.bad{background:#FDECEC;color:#B42318!important}
+.uvd .nn{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--muted)}.uvd .nn input{width:62px;border:1.5px solid #F2E4EA;border-radius:10px;padding:4px 6px;text-align:center;direction:ltr;font:inherit}
 body[data-view] #vback{display:flex;align-items:center;gap:8px;margin-top:16px;background:var(--paper);border:1.5px solid #F2E4EA;border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;font-size:15px;color:var(--ink);cursor:pointer;width:max-content;margin-inline-start:max(0px,calc((100% - 1180px)/2));margin-inline-end:auto}
 .tjw{margin-top:-10px!important}.qnav{margin-top:-18px!important}
 .ft2 .fcard{padding-top:24px}
@@ -758,7 +762,7 @@ footer .kidrow img{height:130px;width:auto}
         <h3>ارفعي تصاميمك واطبعيها 🖨️</h3>
         <label class="uvdrop" id="uvdrop"><input type="file" id="uvfiles" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg" multiple hidden><span id="uvdtxt">📤 اضغطي واختاري صورة أو أكثر</span><small style="display:block;color:var(--muted);font-size:12.5px;margin-top:4px">نرتب تصاميمك على الصفحة بالمقاس اللي تختارينه، ونشيل الخلفية البيضاء</small></label>
         <div class="uvds" id="uvds"></div>
-        <div class="uvpvw" id="uvpvw" hidden><canvas id="uvpv" width="360" height="509" aria-label="معاينة الصفحة"></canvas><p id="uvpvt"></p></div>
+        <div class="uvpvw" id="uvpvw" hidden><canvas id="uvpv" width="360" height="509" aria-label="معاينة الصفحة"></canvas><div class="uvmeter" id="uvmeter"><i></i></div><p id="uvpvt"></p><div class="uvwarns" id="uvwarns"></div></div>
         <div class="uvsz" role="radiogroup" aria-label="المقاس">
           <button type="button" class="on" data-uvsz="A4"><b>A4</b><span class="num">2.5 ر.ع</span></button>
           <button type="button" data-uvsz="A3"><b>A3</b><span class="num">3.5 ر.ع</span></button>
@@ -1288,33 +1292,43 @@ function uvTrim(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(
 async function uvPrep(it){const img=await uvLoadImg(it.src);const k=Math.min(1,2000/Math.max(img.width,img.height));
   const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   if(it.auto===null)it.auto=!uvHasAlpha(c);if(it.auto)uvNoWhite(c);it.c=uvTrim(c);it.thumb=it.c.toDataURL('image/png')}
-function uvLayout(){const [PW,PH]=UVPG[uvSel.size]||UVPG.A4,items=UVD.filter(d=>d.c&&d.h>0),out=[],cnt={};items.forEach(d=>cnt[d.id]=0);if(!items.length)return {out,cnt,PW,PH};
-  const inner=PW-2*UV_M;let y=UV_M,i=0,miss=0;
-  while(miss<items.length){const d=items[i%items.length];i++;const h=d.h*10,w=h*d.c.width/d.c.height;if(y+h>PH-UV_M||w>inner){miss++;continue}miss=0;
-    const cols=Math.max(1,Math.floor((inner+UV_G)/(w+UV_G))),rw=cols*w+(cols-1)*UV_G,x0=UV_M+(inner-rw)/2;
-    for(let k=0;k<cols;k++)out.push({d,x:x0+k*(w+UV_G),y,w,h});cnt[d.id]+=cols;y+=h+UV_G}
-  return {out,cnt,PW,PH}}
+function uvLayout(){const [PW,PH]=UVPG[uvSel.size]||UVPG.A4,inner=PW-2*UV_M,items=UVD.filter(d=>d.c&&d.h>0),out=[],cnt={},miss={};items.forEach(d=>cnt[d.id]=0);
+  let y=UV_M;const dims=d=>{const h=d.h*10;return {h,w:h*d.c.width/d.c.height}};
+  const row=(d,k)=>{const {h,w}=dims(d),cols=Math.max(1,Math.floor((inner+UV_G)/(w+UV_G))),m=Math.min(cols,k),rw=m*w+(m-1)*UV_G,x0=UV_M+(inner-rw)/2;
+    for(let i=0;i<m;i++)out.push({d,x:x0+i*(w+UV_G),y,w,h});cnt[d.id]+=m;y+=h+UV_G;return m};
+  for(const d of items.filter(d=>d.n>0)){const {h,w}=dims(d);let left=d.n;if(w>inner){miss[d.id]=left;continue}while(left>0&&y+h<=PH-UV_M+0.01)left-=row(d,left);if(left>0)miss[d.id]=left}
+  const auto=items.filter(d=>!(d.n>0));let i=0,skip=0;
+  while(auto.length&&skip<auto.length){const d=auto[i%auto.length];i++;const {h,w}=dims(d);if(y+h>PH-UV_M+0.01||w>inner){skip++;continue}skip=0;row(d,1e9)}
+  const used=out.length?Math.min(1,Math.max(0,(y-UV_G-UV_M)/(PH-2*UV_M))):0;
+  return {out,cnt,miss,used,auto:auto.length,PW,PH}}
 function uvDraw(cv,scale,L){const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);L.out.forEach(p=>x.drawImage(p.d.c,p.x*scale,p.y*scale,p.w*scale,p.h*scale))}
 function uvRender(){const L=uvLayout(),cv=$('#uvpv');if(!cv)return L;const tot=L.out.length;
   cv.height=Math.round(cv.width*L.PH/L.PW);uvDraw(cv,cv.width/L.PW,L);$('#uvpvw').hidden=!UVD.length;
-  $('#uvpvt').textContent=tot?`في الصفحة ${tot} ملصق`:(UVD.some(d=>!d.c)?'نجهّز التصميم…':'المقاس كبير على الصفحة، صغّري الارتفاع');
+  const pc=Math.round(L.used*100),mt=$('#uvmeter');mt.querySelector('i').style.width=pc+'%';mt.className='uvmeter'+(Object.keys(L.miss).length?' full':pc>=85&&!L.auto?' warn':'');
+  const W=[],a3=uvSel.size==='A4'?'، أو اختاري A3':'';UVD.forEach(d=>{if(L.miss[d.id])W.push(`<p class="bad">«${esc(d.name)}»: ما دخل ${L.miss[d.id]} من ${d.n} · الصفحة امتلأت. قللي العدد أو الارتفاع${a3}</p>`)});
+  if(!W.length&&L.out.length&&!L.auto)W.push(pc>=85?`<p>الصفحة قريب تمتلي (${pc}٪)</p>`:`<p>باقي مكان في الصفحة (${100-pc}٪) · تقدرين تزيدين العدد أو تخلين تصميم «تلقائي» يعبيها</p>`);
+  $('#uvwarns').innerHTML=W.join('');
+  $('#uvpvt').textContent=tot?`في الصفحة ${tot} ملصق · ${uvSel.size}`:(UVD.some(d=>!d.c)?'نجهّز التصميم…':'المقاس كبير على الصفحة، صغّري الارتفاع');
   $('#uvds').innerHTML=UVD.map(d=>{const big=d.c&&d.h*10*d.c.width/d.c.height>L.PW-2*UV_M;return `<div class="uvd" data-uvd="${d.id}"><div class="th">${d.thumb?`<img src="${d.thumb}" alt="">`:'⏳'}</div><div class="bd"><div class="nm">${esc(d.name)}</div>
     <div class="hs">${UV_PRE.map(([v,l])=>`<button type="button" data-uvh="${v}" class="${d.h===v?'on':''}">${l}</button>`).join('')}<label>ارتفاع <input type="number" inputmode="decimal" step="0.1" min="0.5" max="40" value="${d.h}" data-uvhin> سم</label></div>
-    <div class="ft"><label><input type="checkbox" data-uvbg ${d.auto?'checked':''}> شيل الخلفية البيضاء</label><b>${d.c?(big?'أعرض من الصفحة':(L.cnt[d.id]||0)+' ملصق'):''}</b><button type="button" data-uvrm>حذف</button></div></div></div>`}).join('');
+    <div class="nn">العدد <input type="number" inputmode="numeric" min="1" placeholder="تلقائي" value="${d.n||''}" data-uvnin><span>${d.n?'':'(يعبي المكان الباقي)'}</span></div>
+    <div class="ft"><label><input type="checkbox" data-uvbg ${d.auto?'checked':''}> شيل الخلفية البيضاء</label><b>${d.c?(big?'أعرض من الصفحة':(L.cnt[d.id]||0)+(d.n?' من '+d.n:'')+' ملصق'):''}</b><button type="button" data-uvrm>حذف</button></div></div></div>`}).join('');
   return L}
 document.addEventListener('change',async e=>{
   if(e.target.id==='uvfiles'){const fs=[...e.target.files];e.target.value='';uvMsg('');
     for(const f of fs){if(!/^image\//.test(f.type)&&!/\.(png|jpe?g|webp)$/i.test(f.name))continue;if(f.size>40*1024*1024){uvMsg('صورة أكبر من 40MB: '+f.name);continue}
-      const src=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});const it={id:'v'+(++uvSeq),name:f.name,src,h:3.5,auto:null};UVD.push(it);uvRender();
+      const src=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});const it={id:'v'+(++uvSeq),name:f.name,src,h:3.5,auto:null,n:null};UVD.push(it);uvRender();
       try{await uvPrep(it)}catch(err){UVD=UVD.filter(x=>x!==it);uvMsg('ما قدرنا نقرأ الصورة: '+f.name)}uvRender()}return}
   const card=e.target.closest('[data-uvd]'),it=card&&UVD.find(d=>d.id===card.dataset.uvd);if(!it)return;
   if(e.target.matches('[data-uvhin]')){const v=parseFloat(e.target.value);if(v>0)it.h=Math.min(40,v);uvRender()}
+  if(e.target.matches('[data-uvnin]')){const v=parseInt(String(e.target.value).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));it.n=v>0?Math.min(999,v):null;uvRender()}
   if(e.target.matches('[data-uvbg]')){it.auto=e.target.checked;await uvPrep(it);uvRender()}});
 document.addEventListener('click',e=>{const card=e.target.closest('[data-uvd]'),it=card&&UVD.find(d=>d.id===card.dataset.uvd);if(!it)return;
   if(e.target.closest('[data-uvh]')){it.h=+e.target.closest('[data-uvh]').dataset.uvh;uvRender()}
   else if(e.target.closest('[data-uvrm]')){UVD=UVD.filter(d=>d!==it);uvRender()}});
 function uvAddSheet(ab){const L=uvLayout();if(!UVD.length){uvMsg('ارفعي تصميم واحد على الأقل');return}
   if(UVD.some(d=>!d.c)){uvMsg('لحظة، نجهّز التصميم…');return}if(!L.out.length){uvMsg('المقاس كبير على الصفحة، صغّري الارتفاع');return}
+  if(Object.keys(L.miss).length){uvMsg('فيه ملصقات ما دخلت الصفحة. قللي العدد أو الارتفاع'+(uvSel.size==='A4'?'، أو اختاري A3':''));return}
   ab.disabled=true;uvMsg('');const q=uvTotal(),id='u:'+Date.now().toString(36),size=uvSel.size;
   setTimeout(()=>{try{const cv=document.createElement('canvas');cv.width=Math.round(L.PW*UV_MM);cv.height=Math.round(L.PH*UV_MM);uvDraw(cv,UV_MM,L);
     const b64=cv.toDataURL('image/png').split(',')[1];const sm=document.createElement('canvas');sm.width=240;sm.height=Math.round(240*L.PH/L.PW);uvDraw(sm,240/L.PW,L);
