@@ -191,6 +191,21 @@ body.gated{overflow:hidden}
 #gate .gpad button:active{background:#FFE3EC;transform:scale(.96)}
 #gate .gpad .ga{background:none;border:0;font-size:17px;color:var(--muted);display:grid;place-items:center}
 #gate .lnk{display:inline-block;margin-top:14px;font-size:14px;color:#C42F6A;font-weight:700;background:none;border:0;font-family:inherit;cursor:pointer;padding:6px}
+
+/* ===== ترتيب 2026-12: متجر التاجرات أبسط وأهدأ ===== */
+section[aria-label="العروض"],#cats,section[aria-label="عجلة الحظ"],.tjbar,#welcome,.fab.wa-general,.fkids{display:none!important}
+.tjw{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:22px;padding:14px 16px;margin-top:16px;box-shadow:0 6px 18px -14px rgba(0,0,0,.3)}
+.tjw img{width:48px;height:48px;border-radius:50%;flex:none}
+.tjw b{display:block;font-size:16px;font-weight:800}
+.tjw small{display:flex;align-items:center;gap:5px;color:#2E7D5B;font-weight:700;font-size:13px}
+.tjw small:before{content:"";width:8px;height:8px;border-radius:50%;background:#3BB273}
+.tjw button{margin-inline-start:auto;background:#F6EEF2;border:0;border-radius:12px;padding:9px 14px;font:inherit;font-weight:700;font-size:13px;color:var(--ink);cursor:pointer}
+.qnav{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -4px 0;padding:2px 4px 4px}
+.qnav::-webkit-scrollbar{display:none}
+.qnav button{flex:none;background:var(--paper);border:1.5px solid #F2E4EA;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;white-space:nowrap}
+.qnav button:first-child{background:var(--ink);color:#fff;border-color:var(--ink)}
+#packs{margin-top:22px!important}
+.ft2 .fcard{padding-top:24px}
 </style></head><body>
 
 <div id="gate" hidden>
@@ -591,7 +606,7 @@ footer .kidrow img{height:130px;width:auto}
   <div class="in max">
     <div class="start">
       <button class="burger" data-act="menu" aria-label="القائمة"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      <a class="brand" href="#top"><img data-logo alt="شعار أساس"><span><b>أساس <i>عُمان</i></b><small>توزيعات · ملفات قص · طباعة</small></span></a>
+      <a class="brand" href="#top"><img data-logo alt="شعار أساس"><span><b>أساس <i>عُمان</i></b><small>للتاجرات · أسعار الجملة</small></span></a>
     </div>
     <div class="end">
       <span class="total num" id="htotal"></span>
@@ -602,6 +617,14 @@ footer .kidrow img{height:130px;width:auto}
 </header>
 
 <main class="gut" id="top">
+  <div class="max tjw" aria-label="حساب التاجرة"><img src="img/c/logo.webp" alt=""><span><b>أهلًا بكِ في أساس عُمان</b><small>أسعار الجملة مفعّلة</small></span><button type="button" data-tjout>خروج</button></div>
+  <nav class="max qnav" aria-label="أقسام المتجر">
+    <button type="button" data-go="packs">البكجات</button>
+    <button type="button" data-go="addons">ملحقات التجار</button>
+    <button type="button" data-go="uv">طباعة UV</button>
+    <button type="button" data-go="courses">الدورات</button>
+    <button type="button" data-bn="myord">طلباتي</button>
+  </nav>
   <section class="max" aria-label="العروض">
     <div class="banners" id="banners">
       <article class="banner b1"><i class="spk" style="left:12%;top:20%;animation-delay:0s;width:14px;height:14px"></i><i class="spk" style="left:40%;top:12%;animation-delay:0.8s;width:10px;height:10px"></i><i class="spk" style="left:62%;top:24%;animation-delay:1.5s;width:16px;height:16px"></i><i class="spk" style="left:88%;top:16%;animation-delay:0.4s;width:12px;height:12px"></i><i class="spk" style="left:48%;top:70%;animation-delay:1.9s;width:10px;height:10px"></i><i class="spk" style="left:92%;top:58%;animation-delay:1.1s;width:14px;height:14px"></i>
@@ -698,17 +721,6 @@ footer .kidrow img{height:130px;width:auto}
     <div id="addons-list"></div>
   </section>
 
-
-    <section class="max how sec2" aria-label="طريقة الطلب"><div class="how2">
-    <h2>كيف أطلب؟</h2>
-    <ol>
-      <li><em>١</em><span><b>اختاري</b> البكج أو المنتج وأضيفيه للسلة</span></li>
-      <li><em>٢</em><span><b>أرسلي الطلب</b> باسمك ورقمك وإيميلك، وحوّلي المبلغ</span></li>
-      <li><em>٣</em><span><b>استلمي</b> الملف على إيميلك، والمطبوعات توصلك للبيت<small>إذا ما وصل الإيميل شيكي البريد غير الهام</small></span></li>
-    </ol>
-    <button type="button" class="mo" data-bn="myord">تابعي طلبك من «طلباتي» ←</button>
-  </div></section>
-
   <section class="max sec2" aria-label="عجلة الحظ">
     <a class="luck2" href="lucky.html"><svg width="52" height="52" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="#FFC93C"/><g stroke="#22202B" stroke-width="2.5"><path d="M27 2v50M2 27h50M9 9l36 36M45 9L9 45"/></g><circle cx="27" cy="27" r="7" fill="#fff" stroke="#22202B" stroke-width="2.5"/></svg><span><b>عجلة الحظ</b>كل طلب = فرصة. الفائزة الجاية ممكن تكونين أنتِ!</span><i aria-hidden="true">‹</i></a>
   </section>
@@ -746,6 +758,16 @@ footer .kidrow img{height:130px;width:auto}
   </section>
 
 
+
+    <section class="max how sec2" aria-label="طريقة الطلب"><div class="how2">
+    <h2>كيف أطلب؟</h2>
+    <ol>
+      <li><em>١</em><span><b>اختاري</b> البكج أو المنتج وأضيفيه للسلة</span></li>
+      <li><em>٢</em><span><b>أرسلي الطلب</b> باسمك ورقمك وإيميلك، وحوّلي المبلغ</span></li>
+      <li><em>٣</em><span><b>استلمي</b> الملف على إيميلك، والمطبوعات توصلك للبيت<small>إذا ما وصل الإيميل شيكي البريد غير الهام</small></span></li>
+    </ol>
+    <button type="button" class="mo" data-bn="myord">تابعي طلبك من «طلباتي» ←</button>
+  </div></section>
 
 </main>
 
