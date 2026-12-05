@@ -215,6 +215,7 @@ body[data-view="uv"] main>#uv,body[data-view="courses"] main>#courses,body[data-
 .uvd .th{width:72px;height:72px;flex:none;border-radius:12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect width='6' height='6' fill='%23eee'/%3E%3Crect x='6' y='6' width='6' height='6' fill='%23eee'/%3E%3C/svg%3E");display:grid;place-items:center;overflow:hidden}
 .uvd .th img{max-width:100%;max-height:100%}
 .uvd .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;text-align:start}
+.uq{display:inline-block;font-size:11.5px;font-weight:700;border-radius:8px;padding:1px 8px;margin-top:2px}.uq.ok{background:#E7F6EC;color:#2E7D5B}.uq.mid{background:#FFF4E0;color:#8A5A00}.uq.bad{background:#FDECEC;color:#B42318}
 .uvd .nm{font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uvd .hs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .uvd .hs button{border:1.5px solid #F2E4EA;background:#fff;border-radius:12px;padding:5px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink)}
@@ -1291,7 +1292,32 @@ function uvTrim(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(
   if(e<0)return c;const o=document.createElement('canvas');o.width=e-a+1;o.height=f-b+1;o.getContext('2d').drawImage(c,a,b,o.width,o.height,0,0,o.width,o.height);return o}
 async function uvPrep(it){const img=await uvLoadImg(it.src);const k=Math.min(1,2000/Math.max(img.width,img.height));
   const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  if(it.auto===null)it.auto=!uvHasAlpha(c);if(it.auto)uvNoWhite(c);it.c=uvTrim(c);it.thumb=it.c.toDataURL('image/png')}
+  if(it.auto===null)it.auto=!uvHasAlpha(c);if(it.auto)uvNoWhite(c);it.c=uvTrim(c);it.sk=k;it.sf=uvSharp(it.c);it.jb=it.sf<1?1:uvBlock(it.c);it.thumb=it.c.toDataURL('image/png')}
+/* فحص جودة الصورة: هل هي مكبّرة من صورة أصغر (مبكسلة) أو ضبابية؟ يرجع 1 أو ½ أو ⅓ أو ¼ (نسبة التفاصيل الحقيقية) */
+function uvSharp(c){const W=c.width,H=c.height,cw=Math.min(W,400),ch=Math.min(H,400),X0=(W-cw)>>1,Y0=(H-ch)>>1;if(cw<24||ch<24)return 1;
+  const g=c.getContext('2d').getImageData(X0,Y0,cw,ch).data,N=cw*ch,L=new Float32Array(N),A=new Uint8Array(N);
+  for(let i=0;i<N;i++){L[i]=.3*g[i*4]+.59*g[i*4+1]+.11*g[i*4+2];A[i]=g[i*4+3]>200?1:0}
+  let E=0,n=0;for(let y=0;y<ch-1;y++)for(let x=0;x<cw-1;x++){const i=y*cw+x;if(A[i]&&A[i+1]&&A[i+cw]){E+=Math.abs(L[i]-L[i+1])+Math.abs(L[i]-L[i+cw]);n++}}
+  if(n<500||E/n<1.5)return 1;E/=n;const TH={2:.29,3:.36,4:.42};let f=1;
+  for(const k of [2,3,4]){const t=document.createElement('canvas');t.width=Math.max(1,Math.round(cw/k));t.height=Math.max(1,Math.round(ch/k));const tx=t.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(c,X0,Y0,cw,ch,0,0,t.width,t.height);
+    const u=document.createElement('canvas');u.width=cw;u.height=ch;const ux=u.getContext('2d');ux.imageSmoothingQuality='high';ux.drawImage(t,0,0,cw,ch);
+    const q=ux.getImageData(0,0,cw,ch).data;let d=0,m=0;for(let i=0;i<N;i++)if(A[i]){d+=Math.abs(L[i]-(.3*q[i*4]+.59*q[i*4+1]+.11*q[i*4+2]));m++}let best=d/m;
+    for(let oy=0;oy<k;oy++)for(let ox=0;ox<k;ox++){let dd=0,mm=0;for(let y=0;y<ch;y++){const sy=Math.max(0,Math.floor((y-oy)/k)*k+oy);for(let x=0;x<cw;x++){const i=y*cw+x;if(!A[i])continue;const sx=Math.max(0,Math.floor((x-ox)/k)*k+ox);dd+=Math.abs(L[i]-L[sy*cw+sx]);mm++}}if(mm)best=Math.min(best,dd/mm)}
+    if(best/E<TH[k])f=1/k}
+  return f}
+/* ضغط JPEG قوي (مربعات ٨×٨ واضحة، مثل صور الواتساب المعاد إرسالها) */
+function uvBlock(c){const W=c.width,H=c.height,cw=Math.min(W,400),ch=Math.min(H,400),X0=(W-cw)>>1,Y0=(H-ch)>>1;if(cw<64||ch<64)return 1;
+  const g=c.getContext('2d').getImageData(X0,Y0,cw,ch).data;const L=(x,y)=>{const i=(y*cw+x)*4;return g[i+3]>200?.3*g[i]+.59*g[i+1]+.11*g[i+2]:-1};
+  const col=new Float64Array(8),cn=new Float64Array(8);
+  for(let y=0;y<ch;y++)for(let x=0;x<cw-1;x++){const a=L(x,y),b=L(x+1,y);if(a<0||b<0)continue;const d=Math.abs(a-b);if(d>40)continue;col[x%8]+=d;cn[x%8]++}
+  const v=[...col].map((s,i)=>cn[i]?s/cn[i]:0),mx=Math.max(...v),rest=(v.reduce((a,b)=>a+b,0)-mx)/7;return rest>0?mx/rest:1}
+/* الدقة عند الطباعة بالارتفاع المختار: ١٥٠ نقطة/إنش فما فوق ممتاز، ١٠٠–١٥٠ مقبول، أقل من ١٠٠ مبكسل */
+function uvQual(d){if(!d.c||!(d.h>0))return null;const px=d.sf<1?d.c.height*d.sf:d.c.height/(d.sk||1),dpi=px/(d.h/2.54),maxH=Math.floor(px/150*2.54*10)/10;
+  let lvl=dpi>=150?'ok':dpi>=100?'mid':'bad';const jpg=(d.jb||1)>=1.5;if((d.jb||1)>=1.6)lvl='bad';else if(jpg&&lvl==='ok')lvl='mid';
+  return {dpi,lvl,maxH,jpg}}
+function uvQBadge(d){const q=uvQual(d);if(!q)return '';return q.lvl==='ok'?'<span class="uq ok">✓ جودة ممتازة</span>':q.lvl==='mid'?'<span class="uq mid">⚠️ جودة متوسطة</span>':'<span class="uq bad">⛔ جودة سيئة</span>'}
+function uvQWarn(d,nm){const q=uvQual(d);if(!q||q.lvl==='ok')return '';const fix=!q.jpg&&q.maxH>=0.5&&q.maxH<d.h?`، أو صغّري الارتفاع إلى ${q.maxH} سم`:'';
+  return q.lvl==='bad'?`<p class="bad">⛔ «${nm}» جودتها سيئة (مبكسلة أو مو واضحة) وبتطلع مشوّشة في الطباعة. ارفعي نسخة أوضح${fix}</p>`:`<p>⚠️ «${nm}» جودتها متوسطة، ممكن تطلع ناعمة شوي. الأفضل نسخة أوضح${fix}</p>`}
 /* ترتيب الصفحة: التصاميم بعدد محدد أول (صفوف من اليمين)، وبعدها أي مكان فاضي يتعبى بالتصاميم «التلقائية» */
 function packPage(items,PW,PH,M,G){const inner=PW-2*M,out=[],cnt={},miss={},E=0.01;items.forEach(d=>cnt[d.id]=0);
   const dims=d=>{const h=d.h*10;return {h,w:h*d.c.width/d.c.height}};
@@ -1323,9 +1349,9 @@ function uvRender(){const L=uvLayout(),cv=$('#uvpv');if(!cv)return L;const tot=L
   const pc=Math.round(L.used*100),mt=$('#uvmeter');mt.querySelector('i').style.width=pc+'%';mt.className='uvmeter'+(Object.keys(L.miss).length?' full':pc>=85&&!L.auto?' warn':'');
   const W=[],a3=uvSel.size==='A4'?'، أو اختاري A3':'';UVD.forEach(d=>{if(L.miss[d.id])W.push(`<p class="bad">«${esc(d.name)}»: ما دخل ${L.miss[d.id]} من ${d.n} · الصفحة امتلأت. قللي العدد أو الارتفاع${a3}</p>`)});
   if(!W.length&&L.out.length&&!L.auto)W.push(pc>=85?`<p>الصفحة قريب تمتلي (${pc}٪)</p>`:`<p>باقي مكان في الصفحة (${100-pc}٪) · تقدرين تزيدين العدد أو تخلين تصميم «تلقائي» يعبيها</p>`);
-  $('#uvwarns').innerHTML=W.join('');
+  $('#uvwarns').innerHTML=UVD.map(d=>uvQWarn(d,esc(d.name))).filter(Boolean).concat(W).join('');
   $('#uvpvt').textContent=tot?`في الصفحة ${tot} ملصق · ${uvSel.size}`:(UVD.some(d=>!d.c)?'نجهّز التصميم…':'المقاس كبير على الصفحة، صغّري الارتفاع');
-  $('#uvds').innerHTML=UVD.map(d=>{const big=d.c&&d.h*10*d.c.width/d.c.height>L.PW-2*UV_M;return `<div class="uvd" data-uvd="${d.id}"><div class="th">${d.thumb?`<img src="${d.thumb}" alt="">`:'⏳'}</div><div class="bd"><div class="nm">${esc(d.name)}</div>
+  $('#uvds').innerHTML=UVD.map(d=>{const big=d.c&&d.h*10*d.c.width/d.c.height>L.PW-2*UV_M;return `<div class="uvd" data-uvd="${d.id}"><div class="th">${d.thumb?`<img src="${d.thumb}" alt="">`:'⏳'}</div><div class="bd"><div class="nm">${esc(d.name)}</div>${uvQBadge(d)}
     <div class="hs">${UV_PRE.map(([v,l])=>`<button type="button" data-uvh="${v}" class="${d.h===v?'on':''}">${l}</button>`).join('')}<label>ارتفاع <input type="number" inputmode="decimal" step="0.1" min="0.5" max="40" value="${d.h}" data-uvhin> سم</label></div>
     <div class="nn">العدد <input type="number" inputmode="numeric" min="1" placeholder="تلقائي" value="${d.n||''}" data-uvnin><span>${d.n?'':'(يعبي المكان الباقي)'}</span></div>
     <div class="ft"><label><input type="checkbox" data-uvbg ${d.auto?'checked':''}> شيل الخلفية البيضاء</label><b>${d.c?(big?'أعرض من الصفحة':(L.cnt[d.id]||0)+(d.n?' من '+d.n:'')+' ملصق'):''}</b><button type="button" data-uvrm>حذف</button></div></div></div>`}).join('');
@@ -1348,7 +1374,7 @@ function uvAddSheet(ab){const L=uvLayout();if(!UVD.length){uvMsg('ارفعي ت�
   ab.disabled=true;uvMsg('');const q=uvTotal(),id='u:'+Date.now().toString(36),size=uvSel.size;
   setTimeout(()=>{try{const cv=document.createElement('canvas');cv.width=Math.round(L.PW*UV_MM);cv.height=Math.round(L.PH*UV_MM);uvDraw(cv,UV_MM,L);
     const b64=cv.toDataURL('image/png').split(',')[1];const sm=document.createElement('canvas');sm.width=240;sm.height=Math.round(240*L.PH/L.PW);uvDraw(sm,240/L.PW,L);
-    const fname=L.out.length+' ملصق · '+UVD.filter(d=>L.cnt[d.id]).map(d=>d.h+'سم').join('+');
+    const badQ=UVD.filter(d=>L.cnt[d.id]&&uvQual(d)&&uvQual(d).lvl==='bad').length;const fname=L.out.length+' ملصق · '+UVD.filter(d=>L.cnt[d.id]).map(d=>d.h+'سم').join('+')+(badQ?' · ⚠️ جودة سيئة':'');
     UVF[id]={size,fname,url:sm.toDataURL('image/png'),b64,mime:'image/png',st:'up',pc:0};cart.push({id,q});save();renderHeader();toast('انضافت صفحتك للسلة، وجارٍ رفعها ✓');UVF[id].p=uvUpload(id);
     UVD=[];uvRender();$('#uvqty').value=1;uvTotal()}catch(err){uvMsg('تعذّر تجهيز الصفحة، جربي مرة ثانية')}ab.disabled=false},30)}
 /* يصغّر الصورة لدقة الطباعة (300dpi) إذا كانت أكبر من اللازم، عشان يصير الرفع أسرع */
