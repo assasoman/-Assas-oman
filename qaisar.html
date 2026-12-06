@@ -159,7 +159,7 @@ async function prep(it){const img=await loadImg(it.src);const MAX=2000,s=Math.mi
   const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   if(it.auto===null)it.auto=!hasAlpha(c);
   if(it.auto)removeWhite(c);
-  it.c=trim(c);it.sk=s;it.sf=uvSharp(it.c);it.jb=it.sf<1?1:uvBlock(it.c);it.thumb=it.c.toDataURL('image/png');}
+  it.c=trim(c);it.sk=s;it.sf=uvSharp(it.c);it.jb=it.sf<1?1:uvBlock(it.c);try{uvEnh(it.c,{con:1.08,sat:1.15,amt:.35,r:1})}catch(e){}it._hi=null;it.thumb=it.c.toDataURL('image/png');}
 
 /* فحص جودة الصورة: هل هي مكبّرة من صورة أصغر (مبكسلة) أو ضبابية؟ يرجع 1 أو ½ أو ⅓ أو ¼ (نسبة التفاصيل الحقيقية) */
 function uvSharp(c){const W=c.width,H=c.height,cw=Math.min(W,400),ch=Math.min(H,400),X0=(W-cw)>>1,Y0=(H-ch)>>1;if(cw<24||ch<24)return 1;
@@ -179,6 +179,22 @@ function uvBlock(c){const W=c.width,H=c.height,cw=Math.min(W,400),ch=Math.min(H,
   const col=new Float64Array(8),cn=new Float64Array(8);
   for(let y=0;y<ch;y++)for(let x=0;x<cw-1;x++){const a=L(x,y),b=L(x+1,y);if(a<0||b<0)continue;const d=Math.abs(a-b);if(d>40)continue;col[x%8]+=d;cn[x%8]++}
   const v=[...col].map((s,i)=>cn[i]?s/cn[i]:0),mx=Math.max(...v),rest=(v.reduce((a,b)=>a+b,0)-mx)/7;return rest>0?mx/rest:1}
+/* تحسين تلقائي للطباعة: تباين وتشبّع أعلى شوي + حدّة، وعند التكبير نكبّر على مراحل ونحدّ الحواف */
+function uvBoxBlur(src,w,h,r){const tmp=new Float32Array(w*h),out=new Float32Array(w*h),n=2*r+1;
+  for(let y=0;y<h;y++){let s=0;const o=y*w;for(let x=-r;x<=r;x++)s+=src[o+Math.min(w-1,Math.max(0,x))];for(let x=0;x<w;x++){tmp[o+x]=s/n;s+=src[o+Math.min(w-1,x+r+1)]-src[o+Math.max(0,x-r)]}}
+  for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=tmp[Math.min(h-1,Math.max(0,y))*w+x];for(let y=0;y<h;y++){out[y*w+x]=s/n;s+=tmp[Math.min(h-1,y+r+1)*w+x]-tmp[Math.max(0,y-r)*w+x]}}
+  return out}
+function uvEnh(c,o){const w=c.width,h=c.height;if(w*h>16e6)return c;const x=c.getContext('2d'),im=x.getImageData(0,0,w,h),d=im.data,N=w*h;
+  const con=o.con||1,sat=o.sat||1,amt=o.amt||0,r=o.r||1;let Lb=null;
+  if(amt>0){const L=new Float32Array(N);for(let i=0;i<N;i++)L[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];Lb=[L,uvBoxBlur(L,w,h,r)]}
+  for(let i=0;i<N;i++){const j=i*4;if(d[j+3]<8)continue;let R=d[j],G=d[j+1],B=d[j+2];
+    if(Lb){const k=amt*(Lb[0][i]-Lb[1][i]);R+=k;G+=k;B+=k}
+    const Y=.299*R+.587*G+.114*B;R=Y+(R-Y)*sat;G=Y+(G-Y)*sat;B=Y+(B-Y)*sat;
+    R=(R-128)*con+128;G=(G-128)*con+128;B=(B-128)*con+128;d[j]=R;d[j+1]=G;d[j+2]=B}
+  x.putImageData(im,0,0);return c}
+function uvHi(d,hpx){const c=d.c;if(!c||c.height>=hpx*.95)return c;hpx=Math.min(hpx,Math.max(c.height,6000));if(d._hi&&d._hi.k===hpx)return d._hi.c;
+  let cur=c;while(cur.height<hpx){const nh=Math.min(hpx,cur.height*2),nw=Math.round(c.width*nh/c.height),t=document.createElement('canvas');t.width=nw;t.height=nh;const tx=t.getContext('2d');tx.imageSmoothingEnabled=true;tx.imageSmoothingQuality='high';tx.drawImage(cur,0,0,nw,nh);cur=t}
+  const sc=hpx/c.height;try{uvEnh(cur,{amt:.8,r:Math.max(1,Math.min(4,Math.round(sc/1.5)))})}catch(e){}d._hi={k:hpx,c:cur};return cur}
 /* الدقة عند الطباعة بالارتفاع المختار: ١٥٠ نقطة/إنش فما فوق ممتاز، ١٠٠–١٥٠ مقبول، أقل من ١٠٠ مبكسل */
 function uvQual(d){if(!d.c||!(d.h>0))return null;const px=d.sf<1?d.c.height*d.sf:d.c.height/(d.sk||1),dpi=px/(d.h/2.54),maxH=Math.floor(px/150*2.54*10)/10;
   let lvl=dpi>=150?'ok':dpi>=100?'mid':'bad';const jpg=(d.jb||1)>=1.5;if((d.jb||1)>=1.6)lvl='bad';else if(jpg&&lvl==='ok')lvl='mid';
@@ -213,7 +229,7 @@ function packPage(items,PW,PH,M,G){const inner=PW-2*M,out=[],cnt={},miss={},E=0.
   const bottom=out.reduce((a,p)=>Math.max(a,p.y+p.h),M);
   return {out,cnt,miss,used:out.length?Math.min(1,(bottom-M)/(PH-2*M)):0,auto:auto.length,PW,PH}}
 function layout(){return packPage(D.filter(d=>d.c&&d.h>0),pw(),ph(),MARGIN,GAP)}
-function draw(cv,scale){const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);const L=layout();L.out.forEach(p=>ctx.drawImage(p.d.c,p.x*scale,p.y*scale,p.w*scale,p.h*scale));return L}
+function draw(cv,scale){const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);ctx.imageSmoothingQuality='high';const L=layout();L.out.forEach(p=>ctx.drawImage(scale>3?uvHi(p.d,Math.round(p.h*scale)):p.d.c,p.x*scale,p.y*scale,p.w*scale,p.h*scale));return L}
 
 function render(){const cv=$('#pv');cv.height=Math.round(cv.width*ph()/pw());const L=draw(cv,cv.width/pw());
   const m=$('#meter'),pc=Math.round(L.used*100);m.querySelector('i').style.width=pc+'%';m.className='meter'+(Object.keys(L.miss).length?' full':pc>=85&&!L.auto?' warn':'');m.hidden=!D.length;
