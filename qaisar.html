@@ -41,6 +41,7 @@ header a{margin-inline-start:auto;color:var(--mut);font-size:14px;font-weight:60
 .d .th{width:76px;height:76px;flex:none;border-radius:12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect width='6' height='6' fill='%23eee'/%3E%3Crect x='6' y='6' width='6' height='6' fill='%23eee'/%3E%3C/svg%3E");display:grid;place-items:center;overflow:hidden}
 .d .th img{max-width:100%;max-height:100%}
 .d .bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.enr{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0 2px}.enr .en{font-size:11.5px;font-weight:700;color:#777}.enr .en.on{color:#2E7D5B}.enr button{border:1.5px solid #ddd;background:#fff;border-radius:16px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:inherit}
 .uq{display:inline-block;font-size:11.5px;font-weight:700;border-radius:8px;padding:1px 8px;margin-top:2px}.uq.ok{background:#E7F6EC;color:#2E7D5B}.uq.mid{background:#FFF4E0;color:#8A5A00}.uq.bad{background:#FDECEC;color:#B42318}
 .d .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sz{display:flex;flex-wrap:wrap;gap:6px}
@@ -159,7 +160,7 @@ async function prep(it){const img=await loadImg(it.src);const MAX=2000,s=Math.mi
   const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
   if(it.auto===null)it.auto=!hasAlpha(c);
   if(it.auto)removeWhite(c);
-  it.c=trim(c);it.sk=s;it.sf=uvSharp(it.c);it.jb=it.sf<1?1:uvBlock(it.c);try{uvEnh(it.c,{con:1.08,sat:1.15,amt:.35,r:1})}catch(e){}it._hi=null;it.thumb=it.c.toDataURL('image/png');}
+  it.c=trim(c);it.sk=s;it.sf=uvSharp(it.c);it.jb=it.sf<1?1:uvBlock(it.c);it.raw=it.c;it.ce=document.createElement('canvas');it.ce.width=it.c.width;it.ce.height=it.c.height;it.ce.getContext('2d').drawImage(it.c,0,0);try{uvEnh(it.ce,{con:1.08,sat:1.15,amt:.35,r:1})}catch(e){}if(it.enh===undefined)it.enh=true;it.c=it.enh?it.ce:it.raw;it._hi=null;it.thumb=it.c.toDataURL('image/png');}
 
 /* فحص جودة الصورة: هل هي مكبّرة من صورة أصغر (مبكسلة) أو ضبابية؟ يرجع 1 أو ½ أو ⅓ أو ¼ (نسبة التفاصيل الحقيقية) */
 function uvSharp(c){const W=c.width,H=c.height,cw=Math.min(W,400),ch=Math.min(H,400),X0=(W-cw)>>1,Y0=(H-ch)>>1;if(cw<24||ch<24)return 1;
@@ -194,7 +195,37 @@ function uvEnh(c,o){const w=c.width,h=c.height;if(w*h>16e6)return c;const x=c.ge
   x.putImageData(im,0,0);return c}
 function uvHi(d,hpx){const c=d.c;if(!c||c.height>=hpx*.95)return c;hpx=Math.min(hpx,Math.max(c.height,6000));if(d._hi&&d._hi.k===hpx)return d._hi.c;
   let cur=c;while(cur.height<hpx){const nh=Math.min(hpx,cur.height*2),nw=Math.round(c.width*nh/c.height),t=document.createElement('canvas');t.width=nw;t.height=nh;const tx=t.getContext('2d');tx.imageSmoothingEnabled=true;tx.imageSmoothingQuality='high';tx.drawImage(cur,0,0,nw,nh);cur=t}
-  const sc=hpx/c.height;try{uvEnh(cur,{amt:.8,r:Math.max(1,Math.min(4,Math.round(sc/1.5)))})}catch(e){}d._hi={k:hpx,c:cur};return cur}
+  const sc=hpx/c.height;if(d.enh!==false){try{uvEnh(cur,{amt:.8,r:Math.max(1,Math.min(4,Math.round(sc/1.5)))})}catch(e){}}d._hi={k:hpx,c:cur};return cur}
+/* قبل وبعد: الزبونة تقارن الأصلية بالمحسّنة بمقاس الطباعة وتختار */
+function uvHiOf(d,hpx,enh){const s=d.enh,c0=d.c,k=d._hi;d.enh=enh;d.c=enh?d.ce:d.raw;d._hi=null;const c=uvHi(d,hpx);d.enh=s;d.c=c0;d._hi=k;return c}
+function uvCompare(d,done){const hpx=Math.round(d.h/2.54*300),A=uvHiOf(d,hpx,false),B=uvHiOf(d,hpx,true);
+  let m=document.getElementById('uvcmp');if(m)m.remove();m=document.createElement('div');m.id='uvcmp';
+  m.innerHTML=`<style>#uvcmp{position:fixed;inset:0;z-index:9999;background:rgba(20,14,24,.72);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl;font-family:inherit}
+  #uvcmp .bx{background:#fff;border-radius:22px;width:100%;max-width:420px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  #uvcmp h3{margin:0 0 4px;font-size:17px;text-align:center}#uvcmp .s{font-size:12.5px;color:#777;text-align:center;margin:0 0 10px}
+  #uvcmp .vw{position:relative;width:100%;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='8' height='8' fill='%23eee'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23eee'/%3E%3C/svg%3E");touch-action:none;direction:ltr}
+  #uvcmp .vw canvas{position:absolute;left:0;top:0;width:100%!important;height:100%!important;max-width:none!important;aspect-ratio:auto!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+  #uvcmp .ln{position:absolute;top:0;bottom:0;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);pointer-events:none}
+  #uvcmp .ln:after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:18px;color:#333}
+  #uvcmp .tg{position:absolute;top:8px;font-size:12px;font-weight:700;background:rgba(0,0,0,.6);color:#fff;border-radius:8px;padding:2px 8px}
+  #uvcmp .zb{display:flex;gap:8px;justify-content:center;margin:10px 0}#uvcmp .zb button{border:1.5px solid #ddd;background:#fff;border-radius:20px;padding:6px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}#uvcmp .zb button.on{border-color:#333;background:#333;color:#fff}
+  #uvcmp .ac{display:grid;grid-template-columns:1fr 1fr;gap:8px}#uvcmp .ac button{border:0;border-radius:14px;padding:12px 6px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  #uvcmp .ac .y{background:#2E9E5B;color:#fff}#uvcmp .ac .n{background:#F1EEF3;color:#333}</style>
+  <div class="bx"><h3>قارني قبل وبعد التحسين</h3><p class="s">اسحبي الخط يمين ويسار · هذا شكلها بمقاس الطباعة (${d.h} سم)</p>
+  <div class="vw"><canvas id="ca"></canvas><canvas id="cb"></canvas><div class="ln"></div><span class="tg" style="left:8px">قبل</span><span class="tg" style="right:8px">بعد ✨</span></div>
+  <div class="zb"><button type="button" data-z="1" class="on">الصورة كاملة</button><button type="button" data-z="3">تكبير 🔍</button></div>
+  <div class="ac"><button type="button" class="y" data-pick="1">✨ أبي المحسّنة</button><button type="button" class="n" data-pick="0">الأصلية أحسن</button></div></div>`;
+  document.body.appendChild(m);const vw=m.querySelector('.vw'),ca=m.querySelector('#ca'),cb=m.querySelector('#cb'),ln=m.querySelector('.ln');let pos=.5,z=1,cx=.5,cy=.5;
+  const S=Math.round(Math.min(900,(vw.clientWidth||360)*2));ca.width=cb.width=ca.height=cb.height=S;
+  function paint(){[[ca,A],[cb,B]].forEach(([cv,im])=>{const x=cv.getContext('2d');x.clearRect(0,0,S,S);x.imageSmoothingQuality='high';
+      const f=Math.min(S/im.width,S/im.height)*z,w=im.width*f,h=im.height*f;let ox=(S-w)/2,oy=(S-h)/2;if(z>1){ox=S/2-cx*w;oy=S/2-cy*h}x.drawImage(im,ox,oy,w,h)});
+    cb.style.clipPath=`inset(0 0 0 ${pos*100}%)`;ln.style.left=`calc(${pos*100}% - 1.5px)`}
+  paint();let drag=false;
+  const mv=e=>{const r=vw.getBoundingClientRect(),p=(e.touches?e.touches[0]:e);pos=Math.max(0,Math.min(1,(p.clientX-r.left)/r.width));if(z>1)cy=Math.max(0,Math.min(1,(p.clientY-r.top)/r.height));paint()};
+  vw.addEventListener('pointerdown',e=>{drag=true;mv(e)});window.addEventListener('pointermove',e=>{if(drag)mv(e)});window.addEventListener('pointerup',()=>drag=false);
+  m.addEventListener('click',e=>{const zb=e.target.closest('[data-z]');if(zb){z=+zb.dataset.z;m.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('on',b===zb));paint();return}
+    const pk=e.target.closest('[data-pick]');if(pk){d.enh=pk.dataset.pick==='1';d.c=d.enh?d.ce:d.raw;d._hi=null;d.thumb=d.c.toDataURL('image/png');m.remove();done&&done();return}
+    if(e.target===m)m.remove()})}
 /* الدقة عند الطباعة بالارتفاع المختار: ١٥٠ نقطة/إنش فما فوق ممتاز، ١٠٠–١٥٠ مقبول، أقل من ١٠٠ مبكسل */
 function uvQual(d){if(!d.c||!(d.h>0))return null;const px=d.sf<1?d.c.height*d.sf:d.c.height/(d.sk||1),dpi=px/(d.h/2.54),maxH=Math.floor(px/150*2.54*10)/10;
   let lvl=dpi>=150?'ok':dpi>=100?'mid':'bad';const jpg=(d.jb||1)>=1.5;if((d.jb||1)>=1.6)lvl='bad';else if(jpg&&lvl==='ok')lvl='mid';
@@ -246,6 +277,7 @@ function render(){const cv=$('#pv');cv.height=Math.round(cv.width*ph()/pw());con
       <div class="sz">${PRESETS.map(([v,l])=>`<button type="button" data-h="${v}" class="${d.h===v?'on':''}">${l}</button>`).join('')}
         <label>ارتفاع <input type="number" inputmode="decimal" step="0.1" min="0.5" max="40" value="${d.h}" data-hin> سم</label></div>
       <div class="nn">العدد <input type="number" inputmode="numeric" min="1" placeholder="تلقائي" value="${d.n||''}" data-nin><span>${d.n?'':'(يعبي المكان الباقي)'}</span></div>
+      <div class="enr"><span class="en ${d.enh?'on':''}">${d.enh?'✨ محسّنة تلقائيًا':'الصورة الأصلية'}</span><button type="button" data-cmp>👁️ قارني قبل وبعد</button></div>
       <div class="row"><label><input type="checkbox" data-bg ${d.auto?'checked':''}> شيل الخلفية البيضاء</label><span class="cnt">${d.c?(big?'أعرض من الصفحة':(L.cnt[d.id]||0)+(d.n?' من '+d.n:'')+' ملصق'):''}</span><button type="button" class="rm" data-rm>حذف</button></div>
     </div></div>`}).join('');
   $('#tot').textContent=money(PRICE_()*pages);$('#q').textContent=pages;if(UP.st&&UP.sig!==sig()){UP={sig:'',p:null,fid:null,pc:0,st:''}}upShow()}
@@ -256,6 +288,7 @@ $('#file').addEventListener('change',async e=>{const fs=[...e.target.files];e.ta
 document.addEventListener('click',async e=>{const card=e.target.closest('.d');const it=card&&D.find(d=>d.id===card.dataset.id);
   if(it&&e.target.closest('[data-h]')){it.h=+e.target.closest('[data-h]').dataset.h;render()}
   else if(it&&e.target.closest('[data-rm]')){D=D.filter(d=>d!==it);render()}
+  else if(it&&e.target.closest('[data-cmp]')){uvCompare(it,render)}
   else if(e.target.closest('[data-sz]')){SZ=e.target.closest('[data-sz]').dataset.sz;document.querySelectorAll('[data-sz]').forEach(b=>b.classList.toggle('on',b.dataset.sz===SZ));render()}
   else if(e.target.closest('[data-q]')){pages=Math.max(1,Math.min(50,pages+ +e.target.closest('[data-q]').dataset.q));render()}});
 document.addEventListener('change',async e=>{const card=e.target.closest('.d');const it=card&&D.find(d=>d.id===card.dataset.id);if(!it)return;
