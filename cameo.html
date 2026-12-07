@@ -1,0 +1,209 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دورة الكاميو | أساس عُمان</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--p:#E84A84;--pd:#B8326A;--pl:#FFE3EC;--bg:#FFF7FA;--ink:#22202B;--mu:#7B7785;--g:#2E9E5B;--y:#FFC93C;--line:#F4D5E1}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Alexandria,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 60px}
+header{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+header img{width:48px;height:48px;border-radius:50%;box-shadow:0 4px 12px #b2316a22}
+header b{display:block;font-size:17px}header small{color:var(--mu);font-size:12px}
+header .out{margin-inline-start:auto;border:0;background:#fff;border-radius:12px;padding:8px 12px;font-size:12px;color:var(--mu);box-shadow:0 2px 8px #0000000d;cursor:pointer}
+.card{background:#fff;border-radius:22px;padding:18px;box-shadow:0 8px 24px -12px #b2316a33;margin-bottom:14px}
+/* login */
+#login{text-align:center;padding-top:30px}
+#login .hero{width:120px;height:120px;border-radius:50%;margin:0 auto 16px;box-shadow:0 10px 30px #b2316a33}
+#login h1{font-size:24px;margin-bottom:6px}#login p{color:var(--mu);font-size:14px;margin-bottom:22px;line-height:1.7}
+.dots{display:flex;gap:12px;justify-content:center;margin:8px 0 20px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--p);transition:.15s}.dots i.on{background:var(--p)}
+.dots.err{animation:sh .4s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px;justify-content:center}
+.pad button{height:76px;border-radius:50%;border:0;background:#fff;font-size:26px;font-weight:600;box-shadow:0 4px 14px -6px #b2316a55;cursor:pointer}
+.pad button:active{background:var(--pl)}.pad .x{background:none;box-shadow:none;font-size:15px;color:var(--mu)}
+.msg{min-height:22px;font-size:13px;color:#C62828;margin-top:14px}
+.help{display:inline-block;margin-top:18px;font-size:13px;color:var(--pd);text-decoration:none;font-weight:600}
+/* dash */
+.hi{background:linear-gradient(135deg,#2A2233,#3B2A44);color:#fff}
+.hi h2{font-size:20px}.hi p{opacity:.85;font-size:13px;margin:4px 0 12px}
+.bar{height:12px;border-radius:8px;background:#ffffff26;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4FD1A5,#2E9E5B);border-radius:8px;transition:width .5s}
+.sec{font-size:15px;font-weight:700;margin:22px 4px 10px;display:flex;align-items:center;gap:8px}
+.ls{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:#fff;margin-bottom:10px;box-shadow:0 4px 14px -8px #b2316a44;cursor:pointer;border:2px solid transparent;width:100%;text-align:start}
+.ls .n{width:42px;height:42px;border-radius:14px;background:var(--pl);color:var(--pd);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.ls.done .n{background:#E3F5EA;color:var(--g)}
+.ls .t{flex:1}.ls .t b{display:block;font-size:15px}.ls .t small{font-size:12px;color:var(--mu)}
+.ls .s{font-size:12px;font-weight:700;color:var(--mu)}.ls.done .s{color:var(--g)}
+.ls.lock{opacity:.5;cursor:default}
+/* lesson view */
+.vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:#000}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font-weight:700;font-size:16px;cursor:pointer;text-align:center;text-decoration:none}
+.btn.p{background:var(--p);color:#fff}.btn.g{background:var(--g);color:#fff}.btn.l{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.row{display:flex;gap:10px;margin-top:12px}.row .btn{flex:1}
+.back{border:0;background:none;color:var(--pd);font-weight:700;font-size:14px;margin-bottom:10px;cursor:pointer}
+.note{font-size:12.5px;color:var(--mu);line-height:1.7;margin-top:10px}
+/* quiz */
+.q h3{font-size:16px;line-height:1.6;margin-bottom:12px}
+.opt{display:block;width:100%;text-align:start;border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px;font-size:14.5px;cursor:pointer}
+.opt.sel{border-color:var(--p);background:#FFF2F6}.opt.ok{border-color:var(--g);background:#E3F5EA}.opt.bad{border-color:#E57373;background:#FDECEC}
+.qn{font-size:12px;color:var(--mu);margin-bottom:6px}
+.res{text-align:center}.res .big{font-size:46px;font-weight:800;color:var(--p)}
+/* certificate */
+#cert canvas{width:100%;border-radius:12px;box-shadow:0 10px 30px -10px #0004}
+.namein{width:100%;border:2px solid var(--line);border-radius:14px;padding:13px;font-size:16px;margin:10px 0}
+.hid{display:none!important}
+.ch li{margin:6px 18px 0 0;font-size:14px;line-height:1.7}
+</style></head><body><div class="wrap">
+<header><img src="img/logo.webp" alt=""><div><b>دورة الكاميو</b><small>أَسَاسْ عُمَان · للمبتدئات</small></div><button class="out hid" id="out">خروج</button></header>
+
+<!-- login -->
+<section id="login">
+ <img class="hero" src="course-cameo.webp" onerror="this.src='img/logo.webp'" alt="">
+ <h1>أهلًا فيك 🌸</h1><p>اكتبي رمز الدخول اللي وصلك بعد التسجيل في الدورة</p>
+ <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="pad" id="pad"></div>
+ <div class="msg" id="msg"></div>
+ <a class="help" href="https://api.whatsapp.com/send?phone=96892079057&text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%A8%D9%8A%20%D8%B1%D9%85%D8%B2%20%D8%AF%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D9%83%D8%A7%D9%85%D9%8A%D9%88" target="_blank">ما عندك رمز؟ تواصلي معنا 💬</a>
+</section>
+
+<!-- dashboard -->
+<section id="dash" class="hid">
+ <div class="card hi"><h2 id="hiN">أهلًا يا بطلة 👋</h2><p id="hiP"></p><div class="bar"><i id="hiB"></i></div></div>
+ <div class="sec">🎬 الدروس</div><div id="lessons"></div>
+ <div class="sec">📝 الاختبار القصير</div><button class="ls" id="goQuiz"><span class="n">؟</span><span class="t"><b>اختبري نفسك</b><small id="qSub"></small></span><span class="s" id="qS"></span></button>
+ <div class="sec">✂️ تحدّي الأسبوع</div><button class="ls" id="goCh"><span class="n">🏅</span><span class="t"><b>تحدّي تطبيقي</b><small>طبّقي اللي تعلمتيه وأرسلي لنا الصورة</small></span><span class="s" id="cS"></span></button>
+ <div class="sec">🏆 الشهادة</div><button class="ls" id="goCert"><span class="n">🏆</span><span class="t"><b>شهادة إتمام الدورة</b><small id="ceSub"></small></span><span class="s" id="ceS"></span></button>
+</section>
+
+<!-- lesson -->
+<section id="lesson" class="hid">
+ <button class="back" data-home>→ الرجوع للدروس</button>
+ <div class="card"><div class="qn" id="lN"></div><h3 id="lT" style="font-size:18px;margin-bottom:12px"></h3>
+  <div class="vid"><iframe id="lV" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+  <p class="note">إذا الفيديو ما اشتغل، اضغطي «افتحي في درايف». بعد ما تخلصين الدرس، علّمي عليه إنه خلص عشان يتحدّث تقدّمك.</p>
+  <div class="row"><a class="btn l" id="lOpen" target="_blank">افتحي في درايف ↗</a></div>
+  <div class="row"><button class="btn g" id="lDone">✓ خلصت الدرس</button></div>
+  <div class="row"><button class="btn l" id="lPrev">السابق</button><button class="btn p" id="lNext">الدرس التالي</button></div></div>
+</section>
+
+<!-- quiz -->
+<section id="quiz" class="hid"><button class="back" data-home>→ الرجوع</button><div class="card q" id="qBox"></div></section>
+
+<!-- challenge -->
+<section id="ch" class="hid"><button class="back" data-home>→ الرجوع</button>
+ <div class="card"><h3 style="font-size:18px;margin-bottom:8px">✂️ التحدّي: ستيكر باسمك</h3>
+  <ol class="ch"><li>صمّمي ستيكر فيه اسمك (أي شكل يعجبك).</li><li>اطبعيه وقصّيه بالكاميو بطريقة الطباعة والقص (Print &amp; Cut).</li><li>صوّريه وأرسلي الصورة لنا على الواتساب.</li></ol>
+  <p class="note">أحلى ستيكرات بننشرها في حسابنا (بإذنك) 💗</p>
+  <div class="row"><a class="btn p" id="chWa" target="_blank">📸 أرسلي صورة التحدّي</a></div>
+  <div class="row"><button class="btn g" id="chDone">✓ أرسلت الصورة</button></div></div></section>
+
+<!-- certificate -->
+<section id="cert" class="hid"><button class="back" data-home>→ الرجوع</button>
+ <div class="card" id="ceLock"></div>
+ <div class="card hid" id="ceForm"><h3 style="font-size:18px">🎉 مبروك! خلصتي الدورة</h3><p class="note">اكتبي اسمك مثل ما تبينه يطلع في الشهادة:</p>
+  <input class="namein" id="ceName" maxlength="40" placeholder="الاسم الكامل"><button class="btn p" id="ceMake">اطلعي شهادتي</button></div>
+ <div class="hid" id="ceOut"><canvas id="ceCv" width="2000" height="1414"></canvas><div class="row"><button class="btn p" id="ceDl">⬇️ حمّلي الشهادة</button></div><div class="row"><button class="btn l" id="ceEdit">تعديل الاسم</button></div></div>
+</section>
+</div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const WA='96892079057';
+const LESSONS=[
+ {t:'الدرس الأول',id:'1vsfjgeN1n_v9VFR9JR3JJxex0DRZ67ia'},
+ {t:'الدرس الثاني',id:'1GsE-_l3esgdeFQfQuoJu87cBfxUUzdRH'},
+ {t:'الدرس الثالث',id:'1zKseBwPuG-pkns-gKbEunjnGIGzU3KRW'},
+ {t:'الدرس الرابع',id:'1JiVHA6QTB_1KEU0dUyMbzT4BxSpWXOtk'},
+ {t:'الدرس الخامس',id:'1rF5zSy4FuCpNeKcN_xTKFzlWHqhMSYM9'},
+ {t:'الدرس السادس',id:'1RZdkW6zQKN0mFNjLm9eSmDF0at8P3Pzv'},
+ {t:'تكملة الدرس السادس',id:'1VX5i424l5JYL_fvqxEAdwYDBjZufJ9lU'}];
+const QUIZ=[
+ {q:'إيش اسم البرنامج اللي نشغّل فيه مكينة الكاميو؟',o:['Silhouette Studio','Photoshop','Word','Canva'],a:0},
+ {q:'ملفات القص الجاهزة لبرنامج الكاميو تكون بأي صيغة؟',o:['.pdf','.studio3','.mp4','.docx'],a:1},
+ {q:'وين نحط الورقة قبل ما ندخلها المكينة؟',o:['مباشرة في المكينة بدون شي','على لوح القص (الماتّ) اللاصق','في الطابعة','على الطاولة'],a:1},
+ {q:'قبل ما نقص على ورقة جديدة أو خامة ما جربناها، الأفضل نسوي:',o:['نقص الصفحة كاملة على طول','قص تجريبي صغير','نغيّر المكينة','نطفي البرنامج'],a:1},
+ {q:'إذا الشفرة ما قطعت الورقة كاملة، إيش الحل؟',o:['نقلل عمق الشفرة','نزيد عمق الشفرة أو قوة القص','نغيّر لون التصميم','نكبّر التصميم'],a:1},
+ {q:'في ورق الستيكر، إذا القص قطع حتى الورقة الخلفية، إيش نسوي؟',o:['نزيد عمق الشفرة','نقلل عمق الشفرة أو قوة القص','نزيد السرعة بس','نترك الوضع كذا'],a:1},
+ {q:'عشان نطبع ستيكر ونقص حواليه بالضبط، نستخدم:',o:['علامات التسجيل (Print & Cut)','القص اليدوي بالمقص','نطبع بدون علامات','نقص قبل الطباعة'],a:0},
+ {q:'بعد ما يخلص القص، كيف نطلع اللوح من المكينة؟',o:['نسحبه بقوة','نضغط إخراج (Unload)','نطفي الكهرباء','نفك المكينة'],a:1}];
+const PASS=6;
+// ---------- auth ----------
+let code='',ME=null;const pad=$('#pad');
+[1,2,3,4,5,6,7,8,9,'x',0,'⌫'].forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k==='x'?'':k;if(k==='x'||k==='⌫')b.className='x';b.dataset.k=k;if(k==='x')b.style.visibility='hidden';pad.appendChild(b)});
+pad.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.k;if(k==null)return;if(k==='⌫')code=code.slice(0,-1);else if(code.length<6)code+=k;drawDots();if(code.length===6)check()});
+function drawDots(){$$('#dots i').forEach((d,i)=>d.classList.toggle('on',i<code.length))}
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,20)}
+let DB=null;async function codes(){if(DB)return DB;try{DB=await (await fetch('data/cameo-codes.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){DB={codes:[],off:[]}}return DB}
+async function check(){const h=await sha('assas-cameo:'+code),d=await codes();
+ if(d.codes.includes(h)&&!(d.off||[]).includes(h)){login(h)}else{$('#dots').classList.add('err');$('#msg').textContent=d.codes.length?'الرمز غير صحيح، تأكدي منه وحاولي مرة ثانية':'تأكدي من الاتصال بالإنترنت وحاولي مرة ثانية';setTimeout(()=>{$('#dots').classList.remove('err');code='';drawDots()},500)}}
+const K=()=>'cameo:'+ME;
+function st(){try{return Object.assign({done:[],quiz:null,ch:false,name:''},JSON.parse(localStorage.getItem(K())||'{}'))}catch(e){return {done:[],quiz:null,ch:false,name:''}}}
+function save(s){try{localStorage.setItem(K(),JSON.stringify(s))}catch(e){}}
+function login(h){ME=h;try{localStorage.setItem('cameo:me',h)}catch(e){}$('#login').classList.add('hid');$('#out').classList.remove('hid');show('dash')}
+$('#out').onclick=()=>{try{localStorage.removeItem('cameo:me')}catch(e){}location.reload()};
+// ---------- views ----------
+const V=['dash','lesson','quiz','ch','cert'];
+function show(v){V.forEach(x=>$('#'+x).classList.toggle('hid',x!==v));scrollTo(0,0);if(v==='dash')dash();if(v==='quiz')quiz();if(v==='cert')cert();if(v==='ch')chal()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-home]'))show('dash')});
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function progress(s){const tot=LESSONS.length+2,got=s.done.length+(s.quiz>=PASS?1:0)+(s.ch?1:0);return Math.round(got/tot*100)}
+function dash(){const s=st(),p=progress(s);
+ $('#hiN').textContent=s.name?`أهلًا يا ${s.name.split(' ')[0]} 👋`:'أهلًا يا بطلة 👋';
+ $('#hiP').textContent=p>=100?'خلصتي الدورة كاملة 🎉 شهادتك جاهزة':`أنجزتي ${AR(p)}٪ من الدورة · ${AR(s.done.length)} من ${AR(LESSONS.length)} دروس`;$('#hiB').style.width=p+'%';
+ $('#lessons').innerHTML=LESSONS.map((l,i)=>{const d=s.done.includes(i);return `<button class="ls ${d?'done':''}" data-l="${i}"><span class="n">${d?'✓':AR(i+1)}</span><span class="t"><b>${l.t}</b><small>${d?'خلص':'فيديو'}</small></span><span class="s">${d?'تم ✓':'ابدئي ›'}</span></button>`}).join('');
+ const all=s.done.length===LESSONS.length;
+ $('#qSub').textContent=s.quiz==null?`${AR(QUIZ.length)} أسئلة · النجاح من ${AR(PASS)}`:`نتيجتك: ${AR(s.quiz)} من ${AR(QUIZ.length)}`;$('#qS').textContent=s.quiz>=PASS?'نجحتي ✓':s.quiz!=null?'أعيدي':'ابدئي ›';$('#goQuiz').classList.toggle('done',s.quiz>=PASS);
+ $('#cS').textContent=s.ch?'تم ✓':'ابدئي ›';$('#goCh').classList.toggle('done',!!s.ch);
+ const ok=all&&s.quiz>=PASS&&s.ch;$('#ceSub').textContent=ok?'جاهزة للتحميل':'تفتح بعد الدروس والاختبار والتحدّي';$('#ceS').textContent=ok?'افتحي ›':'🔒';$('#goCert').classList.toggle('done',ok)}
+$('#lessons').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b)openL(+b.dataset.l)});
+let CUR=0;function openL(i){CUR=i;const l=LESSONS[i],s=st();show('lesson');$('#lN').textContent=`${AR(i+1)} من ${AR(LESSONS.length)}`;$('#lT').textContent=l.t;
+ $('#lV').src=`https://drive.google.com/file/d/${l.id}/preview`;$('#lOpen').href=`https://drive.google.com/file/d/${l.id}/view`;
+ const d=s.done.includes(i);$('#lDone').textContent=d?'✓ خلص الدرس (اضغطي للتراجع)':'✓ خلصت الدرس';$('#lDone').className='btn '+(d?'l':'g');
+ $('#lPrev').disabled=i===0;$('#lPrev').style.opacity=i===0?.4:1;$('#lNext').textContent=i===LESSONS.length-1?'للاختبار ›':'الدرس التالي'}
+$('#lDone').onclick=()=>{const s=st(),d=s.done.includes(CUR);s.done=d?s.done.filter(x=>x!==CUR):[...s.done,CUR];save(s);if(!d&&CUR<LESSONS.length-1)openL(CUR+1);else openL(CUR)};
+$('#lPrev').onclick=()=>{if(CUR>0)openL(CUR-1)};$('#lNext').onclick=()=>{$('#lV').src='about:blank';if(CUR<LESSONS.length-1)openL(CUR+1);else show('quiz')};
+$('#goQuiz').onclick=()=>show('quiz');$('#goCh').onclick=()=>show('ch');$('#goCert').onclick=()=>show('cert');
+// ---------- quiz ----------
+let QI=0,QS=0,picked=-1;
+function quiz(){QI=0;QS=0;qRender()}
+function qRender(){const b=$('#qBox');if(QI>=QUIZ.length){const s=st();s.quiz=Math.max(s.quiz||0,QS);save(s);const ok=QS>=PASS;
+  b.innerHTML=`<div class="res"><div class="big">${AR(QS)} / ${AR(QUIZ.length)}</div><h3>${ok?'نجحتي 🎉 شغل ممتاز':'قريبة! راجعي الدروس وجربي مرة ثانية'}</h3><div class="row"><button class="btn ${ok?'p':'l'}" data-home>${ok?'كمّلي للتحدّي ›':'الرجوع للدروس'}</button>${ok?'':'<button class="btn p" id="qAgain">أعيدي الاختبار</button>'}</div></div>`;
+  const a=$('#qAgain');if(a)a.onclick=quiz;return}
+ const q=QUIZ[QI];picked=-1;b.innerHTML=`<div class="qn">سؤال ${AR(QI+1)} من ${AR(QUIZ.length)}</div><h3>${q.q}</h3>${q.o.map((o,i)=>`<button class="opt" data-o="${i}" dir="auto">${o}</button>`).join('')}<div class="row"><button class="btn p" id="qGo" disabled style="opacity:.5">تأكيد</button></div>`;
+ b.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{if(picked===-2)return;b.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');picked=+o.dataset.o;$('#qGo').disabled=false;$('#qGo').style.opacity=1});
+ $('#qGo').onclick=()=>{if(picked<0)return;const ok=picked===q.a;if(ok)QS++;b.querySelectorAll('.opt').forEach((x,i)=>{if(i===q.a)x.classList.add('ok');else if(i===picked)x.classList.add('bad')});picked=-2;
+  $('#qGo').textContent=QI===QUIZ.length-1?'النتيجة ›':'السؤال التالي ›';$('#qGo').onclick=()=>{QI++;qRender()}}}
+// ---------- challenge ----------
+function chal(){const s=st();$('#chWa').href=`https://api.whatsapp.com/send?phone=${WA}&text=${encodeURIComponent('السلام عليكم، هذي صورة تحدّي دورة الكاميو ✂️'+(s.name?' — '+s.name:''))}`;$('#chDone').textContent=s.ch?'✓ تم إرسال التحدّي':'✓ أرسلت الصورة';$('#chDone').className='btn '+(s.ch?'l':'g')}
+$('#chDone').onclick=()=>{const s=st();s.ch=true;save(s);show('dash')};
+// ---------- certificate ----------
+function cert(){const s=st(),all=s.done.length===LESSONS.length,ok=all&&s.quiz>=PASS&&s.ch;
+ $('#ceLock').classList.toggle('hid',ok);$('#ceForm').classList.toggle('hid',!ok||!!s.name);$('#ceOut').classList.toggle('hid',!ok||!s.name);
+ if(!ok){$('#ceLock').innerHTML=`<h3 style="font-size:17px;margin-bottom:10px">🔒 الشهادة تفتح لما تخلصين:</h3><p style="line-height:2;font-size:14px">${all?'✅':'⬜'} كل الدروس (${AR(s.done.length)}/${AR(LESSONS.length)})<br>${s.quiz>=PASS?'✅':'⬜'} الاختبار القصير<br>${s.ch?'✅':'⬜'} التحدّي التطبيقي</p>`;return}
+ if(s.name)drawCert(s.name)}
+$('#ceMake').onclick=()=>{const n=$('#ceName').value.trim();if(n.length<2){$('#ceName').focus();return}const s=st();s.name=n;s.date=s.date||new Date().toISOString().slice(0,10);save(s);cert()};
+$('#ceEdit').onclick=()=>{const s=st();$('#ceName').value=s.name;s.name='';save(s);cert()};
+function loadImg(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+async function drawCert(name){const s=st(),c=$('#ceCv'),x=c.getContext('2d'),W=c.width,H=c.height;await document.fonts.ready;
+ x.fillStyle='#FFFDF9';x.fillRect(0,0,W,H);
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#E84A84');g.addColorStop(1,'#B8326A');x.strokeStyle=g;x.lineWidth=36;x.strokeRect(50,50,W-100,H-100);
+ x.strokeStyle='#F4C3D5';x.lineWidth=4;x.strokeRect(100,100,W-200,H-200);
+ [[100,100],[W-100,100],[100,H-100],[W-100,H-100]].forEach(([a,b])=>{x.fillStyle='#FFC93C';x.beginPath();x.arc(a,b,22,0,7);x.fill()});
+ const lg=await loadImg('img/logo.webp');if(lg){x.save();x.beginPath();x.arc(W/2,300,140,0,7);x.clip();x.drawImage(lg,W/2-140,160,280,280);x.restore()}
+ x.direction='rtl';x.textAlign='center';x.fillStyle='#22202B';
+ x.font='800 110px Alexandria';x.fillText('شهادة إتمام',W/2,580);
+ x.font='500 46px Alexandria';x.fillStyle='#7B7785';x.fillText('تشهد أَسَاسْ عُمَان بأن المتدربة',W/2,680);
+ let fs=120;x.font=`800 ${fs}px Alexandria`;while(x.measureText(name).width>W-500&&fs>60){fs-=6;x.font=`800 ${fs}px Alexandria`}
+ x.fillStyle='#B8326A';x.fillText(name,W/2,830);x.strokeStyle='#FFC93C';x.lineWidth=6;x.beginPath();x.moveTo(W/2-420,870);x.lineTo(W/2+420,870);x.stroke();
+ x.fillStyle='#22202B';x.font='600 52px Alexandria';x.fillText('أتمّت بنجاح دورة الكاميو للمبتدئات',W/2,970);
+ x.font='400 38px Alexandria';x.fillStyle='#7B7785';x.fillText('الدروس المسجّلة · الاختبار · التحدّي التطبيقي',W/2,1040);
+ const d=new Date(s.date||Date.now());x.font='500 38px Alexandria';x.fillStyle='#22202B';
+ x.fillText('التاريخ: '+d.toLocaleDateString('ar-OM',{year:'numeric',month:'long',day:'numeric'}),W*0.73,1210);x.fillText('assas-oman.com',W*0.27,1210);
+ x.font='400 30px Alexandria';x.fillStyle='#B0A9B8';x.fillText('رقم الشهادة: AC-'+ME.slice(0,8).toUpperCase(),W/2,1290)}
+$('#ceDl').onclick=()=>{const a=document.createElement('a');a.download='شهادة-دورة-الكاميو.png';a.href=$('#ceCv').toDataURL('image/png');a.click()};
+// auto-login if this device already entered a valid code
+(async()=>{let h=null;try{h=localStorage.getItem('cameo:me')}catch(e){}if(h){const d=await codes();if(d.codes.includes(h)&&!(d.off||[]).includes(h))login(h)}})();
+</script></body></html>
