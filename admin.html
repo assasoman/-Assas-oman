@@ -508,7 +508,7 @@ function drawSales(){
   document.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{SM=b.dataset.sm;const y=$('.sbody').scrollTop;drawSales();$('.sbody').scrollTop=0})
 }
 
-async function cameoApi(b){const r=await fetch('/api/cameo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,key:KEY})});const j=await r.json().catch(()=>({}));if(!j.ok)throw new Error(j.error==='denied'?'كلمة السر ما انقبلت':'ما قدرت أوصل للخدمة، حاولي بعد شوي');return j}
+async function cameoApi(b){const qs=Object.entries({cameo:b.a,key:KEY,code:b.code||''}).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');const t=await (await fetch(HOOK+'?'+qs+'&_='+Date.now())).text();let j={};try{j=JSON.parse(t)}catch(e){throw new Error('حدّثي سكربت قوقل للنسخة ٢٢ أول (أرسلتها لك في المحادثة)')}if(!j.ok)throw new Error(j.error==='denied'?'كلمة السر ما انقبلت':'صار خطأ، حاولي مرة ثانية');return j}
 async function drawCameo(){openSheet('🎓 رموز دورة الكاميو','<div class="panel empty"><p>لحظة…</p></div>');
   let j;try{j=await cameoApi({a:'list'})}catch(e){$('.sbody').innerHTML=`<div class="panel empty"><p>${esc(e.message)}</p></div>`;return}
   const fmt=t=>{try{return new Date(t).toLocaleDateString('ar-OM',{day:'numeric',month:'long'})}catch(e){return ''}};
