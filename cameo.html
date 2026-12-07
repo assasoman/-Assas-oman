@@ -137,8 +137,14 @@ pad.addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.k;i
 function drawDots(){$$('#dots i').forEach((d,i)=>d.classList.toggle('on',i<code.length))}
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,20)}
 let DB=null;async function codes(){if(DB)return DB;try{DB=await (await fetch('data/cameo-codes.json?t='+Date.now(),{cache:'no-store'})).json()}catch(e){DB={codes:[],off:[]}}return DB}
+function devId(){let d=null;try{d=localStorage.getItem('cameo:dev')}catch(e){}if(!d){d=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('cameo:dev',d)}catch(e){}}return d}
+function fail(t){$('#dots').classList.add('err');$('#msg').textContent=t;setTimeout(()=>{$('#dots').classList.remove('err');code='';drawDots()},500)}
 async function check(){const h=await sha('assas-cameo:'+code),d=await codes();
- if(d.codes.includes(h)&&!(d.off||[]).includes(h)){login(h)}else{$('#dots').classList.add('err');$('#msg').textContent=d.codes.length?'الرمز غير صحيح، تأكدي منه وحاولي مرة ثانية':'تأكدي من الاتصال بالإنترنت وحاولي مرة ثانية';setTimeout(()=>{$('#dots').classList.remove('err');code='';drawDots()},500)}}
+ if(d.codes.includes(h)&&!(d.off||[]).includes(h)){$('#msg').textContent='لحظة…';let r=null;
+  try{r=await (await fetch('/api/cameo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({a:'claim',h,dev:devId()})})).json()}catch(e){}
+  if(r&&r.ok){$('#msg').textContent='';login(h)}
+  else if(r&&r.error==='used')fail('هذا الرمز مستخدم في جهاز ثاني. إذا غيّرتي جوالك، تواصلي معنا ونفعّله لك من جديد');
+  else fail('تأكدي من الاتصال بالإنترنت وحاولي مرة ثانية')}else{$('#dots').classList.add('err');$('#msg').textContent=d.codes.length?'الرمز غير صحيح، تأكدي منه وحاولي مرة ثانية':'تأكدي من الاتصال بالإنترنت وحاولي مرة ثانية';setTimeout(()=>{$('#dots').classList.remove('err');code='';drawDots()},500)}}
 const K=()=>'cameo:'+ME;
 function st(){try{return Object.assign({done:[],quiz:null,ch:false,name:''},JSON.parse(localStorage.getItem(K())||'{}'))}catch(e){return {done:[],quiz:null,ch:false,name:''}}}
 function save(s){try{localStorage.setItem(K(),JSON.stringify(s))}catch(e){}}

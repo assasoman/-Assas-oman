@@ -508,6 +508,18 @@ function drawSales(){
   document.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{SM=b.dataset.sm;const y=$('.sbody').scrollTop;drawSales();$('.sbody').scrollTop=0})
 }
 
+async function cameoApi(b){const r=await fetch('/api/cameo',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...b,key:KEY})});const j=await r.json().catch(()=>({}));if(!j.ok)throw new Error(j.error==='denied'?'كلمة السر ما انقبلت':'ما قدرت أوصل للخدمة، حاولي بعد شوي');return j}
+async function drawCameo(){openSheet('🎓 رموز دورة الكاميو','<div class="panel empty"><p>لحظة…</p></div>');
+  let j;try{j=await cameoApi({a:'list'})}catch(e){$('.sbody').innerHTML=`<div class="panel empty"><p>${esc(e.message)}</p></div>`;return}
+  const fmt=t=>{try{return new Date(t).toLocaleDateString('ar-OM',{day:'numeric',month:'long'})}catch(e){return ''}};
+  $('.sbody').innerHTML=`<div class="tiles"><div class="tile ready"><b class="num">${j.used.length}</b><span>رمز مستخدم</span></div><div class="tile shipped"><b class="num">${j.total-j.used.length}</b><span>رمز متاح</span></div></div>
+  <p class="muted" style="font-size:12.5px;margin:12px 2px">كل رمز يشتغل على جهاز واحد بس. إذا المتدربة غيّرت جوالها أو مسحت المتصفح، اكتبي رمزها هنا واضغطي «إعادة تفعيل»، وبعدها تدخل من الجهاز الجديد.</p>
+  <div class="panel" style="padding:12px 14px;display:flex;gap:8px"><input class="search" id="cmc" inputmode="numeric" maxlength="6" placeholder="الرمز (٦ أرقام)" style="margin:0;flex:1;text-align:center;direction:ltr"><button class="btn primary" id="cmr">إعادة تفعيل</button></div>
+  <h3 style="margin:16px 2px 8px;font-size:15px">الرموز المستخدمة</h3>
+  ${j.used.length?`<div class="panel rows">${j.used.map(u=>`<div class="row" style="display:flex;justify-content:space-between;padding:11px 14px"><span>رقم <b class="num">${u.n}</b> في ملف الرموز</span><span class="muted">${fmt(u.at)}</span></div>`).join('')}</div>`:'<div class="panel empty"><p>ما فيه رمز مستخدم للحين</p></div>'}`;
+  $('#cmr').onclick=async()=>{const c=$('#cmc').value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(c.length!==6){toast('اكتبي الرمز كامل (٦ أرقام)');return}
+    $('#cmr').disabled=true;try{await cameoApi({a:'reset',code:c});toast('تم ✅ تقدر تدخل من جهاز جديد');drawCameo()}catch(e){toast(e.message);$('#cmr').disabled=false}}}
+
 let TR=[];
 async function loadTr(){try{const r=await api({action:'transfers'});TR=(r.transfers||[]).filter(t=>/بانتظار|ما فيه/.test(t.status));if(tab==='home'&&$('#sheet').hidden)drawList()}catch(e){TR=[]}}
 function trHTML(){if(!TR.length||!O)return '';
@@ -525,6 +537,7 @@ function drawHome(m){
     <button class="tile ready" data-go="ready"><b class="num">${rdy}</b><span>جاهزة للشحن</span></button>
     <button class="tile shipped" data-go="ship"><b class="num">${c('ship')}</b><span>تم الشحن</span></button></div>
   <button class="btn" id="hsales" style="width:100%;margin-top:10px">📊 المبيعات</button>
+  <button class="btn" id="hcameo" style="width:100%;margin-top:10px">🎓 رموز دورة الكاميو</button>
   ${rdy?`<button class="btn" id="hlbl" style="width:100%;margin-top:10px">🏷️ بوليصات الجاهزة (${rdy})</button>`:''}
   ${O.quota!=null&&O.quota<15?`<div class="notice" style="margin-top:10px">⚠️ باقي ${O.quota} إيميل اليوم (حد Google اليومي).</div>`:''}
   <div class="hseg">${[['miss','الناقص',MS.length],['new','الطلبات الجديدة',nw.length]].map(([k,l,n])=>`<button data-hs="${k}" class="${HSEG===k?'on':''}">${l}${n?` <em>${n}</em>`:''}</button>`).join('')}</div>
@@ -534,6 +547,7 @@ function drawHome(m){
   m.querySelectorAll('[data-arr]').forEach(b=>b.onclick=()=>arrive(b.dataset.arr,b));
   m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const g=b.dataset.go;if(g==='dv'){tab='dv'}else{tab='orders';OF=g}store.set('asas-admin-tab',tab);render()});
   $('#hsales').onclick=()=>{SM='all';drawSales()};
+  $('#hcameo').onclick=drawCameo;
   bindTr(m);
   const hl=$('#hlbl');if(hl)hl.onclick=()=>labels(L0.filter(o=>ost(o.status)==='ready'));
   bindCards(m)}
