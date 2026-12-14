@@ -190,7 +190,7 @@ footer.ft2 .made,footer.ft2 .flinks2 a,footer.ft2 .flinks2 button{color:#E6EAF5!
 /* ===== بنرات جديدة مرتبة ومتناسقة ===== */
 @media(max-width:520px){.banner.nb{min-height:200px;padding:18px 16px}.nbt h2{font-size:21px}.nbi{width:36%}}
 .brandlogo{display:flex;align-items:center;gap:10px}.brandlogo .bc{height:52px;width:52px;border-radius:50%;object-fit:cover}.brandlogo .bw{height:44px;width:auto;display:block}
-</style></head><body>
+</style></head><body><div class="bgfx" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i><i class="b6"></i><i class="b7"></i><i class="b8"></i></div>
 
 <div id="gate" hidden>
   <div class="gw" id="gdoors">
@@ -585,6 +585,30 @@ footer .made{border-top-color:rgba(255,255,255,.18);color:#CFCAE3}
 .fab{box-shadow:0 8px 0 #1A8F48,0 16px 24px -10px rgba(20,140,70,.5)}
 /* focus */
 :focus-visible{outline-color:var(--sky)}
+
+/* ===== V4 · خلفية ملوّنة متحركة + شريط إعلان كحلي بنص متحرك ===== */
+body{background:linear-gradient(165deg,#FFF6DD 0%,#FFEEF3 34%,#E4F6F7 68%,#FFF8E8 100%) fixed;position:relative;overflow-x:clip}
+.bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.bgfx i{position:absolute;display:block;border-radius:50%;opacity:.55;will-change:transform}
+.bgfx .b1{width:180px;height:180px;background:#F8C808;top:-40px;inset-inline-start:-50px;animation:fl1 16s ease-in-out infinite}
+.bgfx .b2{width:120px;height:120px;background:#18B8B8;top:22%;inset-inline-end:-30px;animation:fl2 13s ease-in-out infinite}
+.bgfx .b3{width:70px;height:70px;background:#F2608F;top:46%;inset-inline-start:12%;animation:fl3 11s ease-in-out infinite}
+.bgfx .b4{width:220px;height:220px;background:#082858;opacity:.07;bottom:-70px;inset-inline-end:-60px;animation:fl1 19s ease-in-out infinite reverse}
+.bgfx .b5{width:44px;height:44px;background:#F8C808;top:64%;inset-inline-end:18%;animation:fl2 9s ease-in-out infinite}
+.bgfx .b6{width:96px;height:96px;background:#F2608F;opacity:.3;bottom:18%;inset-inline-start:-30px;animation:fl3 14s ease-in-out infinite}
+.bgfx .b7{width:26px;height:26px;background:#18B8B8;top:12%;inset-inline-start:46%;animation:fl2 7s ease-in-out infinite}
+.bgfx .b8{width:60px;height:60px;background:#F8C808;opacity:.35;bottom:36%;inset-inline-end:8%;animation:fl1 12s ease-in-out infinite}
+@keyframes fl1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(26px,-34px) scale(1.08)}}
+@keyframes fl2{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,28px)}}
+@keyframes fl3{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(18px,-22px) rotate(90deg)}}
+body>*:not(.bgfx){position:relative;z-index:1}
+header.top{z-index:20}
+.annc{background:#082858;color:#fff;padding:9px 0;overflow:hidden;white-space:nowrap;font-size:14px;letter-spacing:.01em;position:relative;z-index:21;box-shadow:none}
+.annc .mq{display:inline-flex;width:max-content;animation:mq 26s linear infinite}
+.annc .mq span{padding-inline:28px;font-weight:700}
+.annc .mq span::after{content:'✦';color:#F8C808;margin-inline-start:28px}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(50%)}}
+@media (prefers-reduced-motion:reduce){.bgfx i,.annc .mq{animation:none!important}}
 .schips button{border:0;background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 .schips button.on{background:var(--btn);color:var(--ink);box-shadow:0 4px 0 var(--btn-edge)}
 .schips button.on:active{transform:translateY(3px)}
@@ -608,7 +632,7 @@ svg[width="0"][height="0"]{position:fixed!important;top:0;inset-inline-start:0;p
 </svg>
 
 
-<div class="annc" role="note"><span>توصيل لجميع ولايات عُمان ✨ بكجات جاهزة لكل مناسبة</span></div>
+<div class="annc" role="note"><div class="mq"><span>توصيل لجميع ولايات عُمان ✨ بكجات جاهزة لكل مناسبة 🌷</span><span>توصيل لجميع ولايات عُمان ✨ بكجات جاهزة لكل مناسبة 🌷</span></div></div>
 <header class="top gut">
   <div class="in max">
     <div class="start">
