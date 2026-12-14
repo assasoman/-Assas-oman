@@ -601,7 +601,7 @@ body{background:linear-gradient(165deg,#FFF6DD 0%,#FFEEF3 34%,#E4F6F7 68%,#FFF8E
 @keyframes fl1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(26px,-34px) scale(1.08)}}
 @keyframes fl2{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,28px)}}
 @keyframes fl3{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(18px,-22px) rotate(90deg)}}
-body>*:not(.bgfx){position:relative;z-index:1}
+body>main,body>footer,body>.annc{position:relative;z-index:1}
 header.top{z-index:20}
 .annc{background:#082858;color:#fff;padding:4px 0;overflow:hidden;white-space:nowrap;font-size:11.5px;line-height:1.5;letter-spacing:.01em;position:relative;z-index:21;box-shadow:none}
 .annc .mq{display:inline-flex;width:max-content;animation:mq 26s linear infinite}
@@ -611,8 +611,8 @@ header.top{z-index:20}
 @media (prefers-reduced-motion:reduce){.bgfx i,.annc .mq{animation:none!important}}
 
 /* ===== V6 · ألوان زاهية مرحة من الشعار + تثبيت كلمة أساس ===== */
-:root{--sun:#FFC61A;--sky:#1CC3C3;--pink:#FF6FA3}
-body{background:linear-gradient(165deg,#FFF9E3 0%,#FFF2F7 40%,#EEF9F9 72%,#FFFBEE 100%) fixed!important}
+:root{--sun:#F6E08F;--sky:#1CC3C3;--pink:#FF6FA3}
+body{background:linear-gradient(165deg,#FFF8E6 0%,#FFF2F7 40%,#EEF9F9 72%,#FFFBEE 100%) fixed!important}
 .bgfx i{opacity:.32}
 .card .pic .tag{background:#FF6FA3!important;color:#fff!important}
 .dots button.on{background:#FF6FA3!important}
@@ -624,7 +624,7 @@ body{background:linear-gradient(165deg,#FFF9E3 0%,#FFF2F7 40%,#EEF9F9 72%,#FFFBE
 .brandlogo .bw,.brand img.bw{border-radius:0!important;flex:none!important;height:32px!important;width:auto!important;max-width:none!important;min-width:0!important;object-fit:contain}
 
 /* ===== V5 · تبديل الألوان: الأزرار كحلي بخط أصفر، والأسطح الكبيرة أصفر بخط كحلي ===== */
-:root{--btn:#082858;--btn-edge:#03143A;--btn-ink:#F8C808}
+:root{--btn:#082858;--btn-edge:#03143A;--btn-ink:#F6E08F}
 .pill,.addbtn,.hotpick,.nbt .pill,.luck2 a,.wabtn,.stmore,.welcome .go,.schips button.on,.qnav button.c1,.qnav a.c1{background:var(--btn)!important;color:var(--btn-ink)!important;box-shadow:0 6px 0 var(--btn-edge)!important}
 .schips button.on,.qnav button.c1,.qnav a.c1{box-shadow:0 4px 0 var(--btn-edge)!important}
 .addbtn.done{background:var(--sky)!important;color:#fff!important;box-shadow:0 6px 0 var(--sky-edge)!important}
