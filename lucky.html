@@ -19,8 +19,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Baloo+Bhaijaan+2:wght@400;500;600;700;800&display=swap">
 <style>
 :root{
-  --ground:#FFF8F4;--paper:#fff;--ink:#22202B;--muted:#7B7785;--line:#E7E5EC;
-  --pink:#E84A84;--pink-soft:#FFE3EC;--sun:#FFC93C;--sky:#7CC6EE;--sky-soft:#E3F3FC;--leaf:#8CC152;--leaf-soft:#ECF6E1;--wa:#25C063;--price:#B3263B;
+  --ground:#FFF8F4;--paper:#fff;--ink:#0B2D8F;--muted:#7B7785;--line:#E7E5EC;
+  --pink:#FF4FA3;--pink-soft:#FFE3EC;--sun:#FFD600;--sky:#00D8FF;--sky-soft:#E3F3FC;--leaf:#00C9A7;--leaf-soft:#ECF6E1;--wa:#25C063;--price:#B3263B;
   --font:'Baloo Bhaijaan 2','Alexandria',Tahoma,system-ui,sans-serif;
   color-scheme:light;
 }
@@ -34,7 +34,8 @@ header.top{position:sticky;top:0;z-index:10;background:#fff;box-shadow:0 6px 18p
 header.top .max{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:10px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand img{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 2px 8px rgba(0,0,0,.12)}
-.brand b{font-size:22px;font-weight:800;color:var(--pink)}
+.brand img.bw{width:auto;height:32px;border-radius:0;box-shadow:none}
+
 .back{font-size:14px;font-weight:700;text-decoration:none;border:2px solid var(--line);border-radius:99px;padding:6px 14px;background:#fff}
 
 .hero{position:relative;overflow:hidden;border-radius:28px;margin:18px 0 0;padding:26px 22px 0;background:repeating-linear-gradient(135deg,#FFF0F5 0 20px,#FFE1EB 20px 40px);text-align:center}
@@ -205,7 +206,7 @@ details.ents summary::-webkit-details-marker{display:none}
 </head>
 <body>
 <header class="top"><div class="max">
-  <a class="brand" href="./"><img src="img/logo.webp" alt="أساس عُمان"><b>أساس</b></a>
+  <a class="brand" href="./"><img class="bc" src="img/c/brand-circle.webp" alt=""><img class="bw" src="img/c/brand-wordmark-v2.webp" alt="أساس ASSAS"></a>
   <a class="back" href="./">← المتجر</a>
 </div></header>
 
@@ -231,7 +232,7 @@ details.ents summary::-webkit-details-marker{display:none}
       <div class="wheel">
         <svg class="pin" viewBox="0 0 38 46"><path d="M19 46 3 18A16 16 0 1 1 35 18Z" fill="#22202B"/><circle cx="19" cy="16" r="7" fill="#FFC93C"/></svg>
         <svg class="w idle" id="wsvg" viewBox="0 0 400 400"></svg>
-        <div class="hub"><img src="img/logo.webp" alt=""></div>
+        <div class="hub"><img src="img/c/brand-circle.webp" alt=""></div>
         <div class="cd" id="cd" hidden><span>السحب المباشر يبدأ بعد</span><b id="cdn">5</b></div>
       </div>
       <div><span class="status" id="status">السحب بعد انتهاء المناسبة 🎡</span></div>
