@@ -250,7 +250,7 @@ footer.ft2 .made,footer.ft2 .flinks2 a,footer.ft2 .flinks2 button{color:#E6EAF5!
 /* Layout: Salla-style storefront on a soft grey ground — search, white header with menu + cart, doodle banners with the Asas kids, product rails with "view all", how-to-order strip, grey footer, floating WhatsApp, cart and menu drawers. */
 :root{
   --ground:#FFFDF7; --paper:#FFFFFF; --ink:#0B2D8F; --muted:#5B6A8C; --line:#E7E5EC;
-  --pink:#0B2D8F; --pink-soft:#FFE0EA; --peach:#FFE0B3; --sun:#FFD600; --sky:#00D8FF; --sky-soft:#E3FAFF; --leaf:#8CC152; --leaf-soft:#ECF6E1; --coral:#FFD600;
+  --pink:#0B2D8F; --pink-soft:#FFE0EA; --peach:#FFE0B3; --sun:#F6DA45; --sky:#00D8FF; --sky-soft:#E3FAFF; --leaf:#8CC152; --leaf-soft:#ECF6E1; --coral:#F6DA45;
   --wa:#25C063; --price:#B3263B;
   --font:'Readex Pro','Alexandria',Tahoma,system-ui,sans-serif;
   --font-fun:'Readex Pro','Alexandria',Tahoma,system-ui,sans-serif;
@@ -492,7 +492,7 @@ footer .kidrow img{height:130px;width:auto}
 .banner{isolation:isolate}
 .banner .doodles{z-index:-1}
 .banner::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(circle at 25% 30%,rgba(255,255,255,.5),transparent 30%);animation:glow 3.6s ease-in-out infinite alternate}
-.banner .spk{position:absolute;z-index:0;width:16px;height:16px;pointer-events:none;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 3px #FFD600);animation:twk 2.4s ease-in-out infinite}
+.banner .spk{position:absolute;z-index:0;width:16px;height:16px;pointer-events:none;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 3px #F6DA45);animation:twk 2.4s ease-in-out infinite}
 .banner .kid,.banner .pairhalf{z-index:1}
 .banner.b1 .mid{position:relative;top:-22px}
 @keyframes glow{from{transform:translate(-8%,-4%) scale(1);opacity:.3}to{transform:translate(9%,6%) scale(1.15);opacity:.8}}
@@ -522,8 +522,8 @@ footer .kidrow img{height:130px;width:auto}
 /* ===== V3 · تصميم موحّد بألوان الشخصيات (وردي · أصفر · أزرق · كحلي) ===== */
 :root{
   --ground:#FFFDF7; --paper:#FFFFFF; --ink:#0B2D8F; --muted:#6B6585; --line:#EEE8EE;
-  --pink:#0B2D8F; --pink-soft:#FFFBD1; --sun:#FFD600; --sun-soft:#FFFBD1; --sky:#00D8FF; --sky-soft:#E3FAFF;
-  --btn:#FFD600; --btn-edge:#C9A300; --sky-edge:#00A9C8;
+  --pink:#0B2D8F; --pink-soft:#FFFBD1; --sun:#F6DA45; --sun-soft:#FFFBD1; --sky:#00D8FF; --sky-soft:#E3FAFF;
+  --btn:#F6DA45; --btn-edge:#C9A300; --sky-edge:#00A9C8;
   --radius:24px; --shadow:0 10px 28px -18px rgba(43,35,82,.35);
 }
 body{background:var(--ground);color:var(--ink)}
@@ -590,14 +590,14 @@ footer .made{border-top-color:rgba(255,255,255,.18);color:#CFCAE3}
 body{background:linear-gradient(165deg,#FFF6DD 0%,#FFEEF3 34%,#E4F6F7 68%,#FFF8E8 100%) fixed;position:relative;overflow-x:clip}
 .bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .bgfx i{position:absolute;display:block;border-radius:50%;opacity:.55;will-change:transform}
-.bgfx .b1{width:180px;height:180px;background:#FFD600;top:-40px;inset-inline-start:-50px;animation:fl1 16s ease-in-out infinite}
+.bgfx .b1{width:180px;height:180px;background:#F6DA45;top:-40px;inset-inline-start:-50px;animation:fl1 16s ease-in-out infinite}
 .bgfx .b2{width:120px;height:120px;background:#00D8FF;top:22%;inset-inline-end:-30px;animation:fl2 13s ease-in-out infinite}
 .bgfx .b3{width:70px;height:70px;background:#FF4FA3;top:46%;inset-inline-start:12%;animation:fl3 11s ease-in-out infinite}
 .bgfx .b4{width:220px;height:220px;background:#0B2D8F;opacity:.07;bottom:-70px;inset-inline-end:-60px;animation:fl1 19s ease-in-out infinite reverse}
 .bgfx .b5{display:none}
 .bgfx .b6{display:none;bottom:18%;inset-inline-start:-30px;animation:fl3 14s ease-in-out infinite}
 .bgfx .b7{display:none}
-.bgfx .b8{width:60px;height:60px;background:#FFD600;opacity:.35;bottom:36%;inset-inline-end:8%;animation:fl1 12s ease-in-out infinite}
+.bgfx .b8{width:60px;height:60px;background:#F6DA45;opacity:.35;bottom:36%;inset-inline-end:8%;animation:fl1 12s ease-in-out infinite}
 @keyframes fl1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(26px,-34px) scale(1.08)}}
 @keyframes fl2{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,28px)}}
 @keyframes fl3{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(18px,-22px) rotate(90deg)}}
@@ -606,12 +606,12 @@ header.top{z-index:20}
 .annc{background:#0B2D8F;color:#fff;padding:4px 0;overflow:hidden;white-space:nowrap;font-size:11.5px;line-height:1.5;letter-spacing:.01em;position:relative;z-index:21;box-shadow:none}
 .annc .mq{display:inline-flex;width:max-content;animation:mq 26s linear infinite}
 .annc .mq span{padding-inline:20px;font-weight:700}
-.annc .mq span::after{content:'✦';color:#FFD600;margin-inline-start:28px}
+.annc .mq span::after{content:'✦';color:#F6DA45;margin-inline-start:28px}
 @keyframes mq{from{transform:translateX(0)}to{transform:translateX(50%)}}
 @media (prefers-reduced-motion:reduce){.bgfx i,.annc .mq{animation:none!important}}
 
 /* ===== V6 · ألوان زاهية مرحة من الشعار + تثبيت كلمة أساس ===== */
-:root{--sun:#FFD600;--sky:#00D8FF;--pink:#FF4FA3}
+:root{--sun:#F6DA45;--sky:#00D8FF;--pink:#FF4FA3}
 body{background:linear-gradient(165deg,#F3FCFF 0%,#FFF2F7 40%,#EEF9F9 72%,#FFFBEE 100%) fixed!important}
 .bgfx i{opacity:.16}
 .card .pic .tag{background:#FF4FA3!important;color:#fff!important}
@@ -624,7 +624,7 @@ body{background:linear-gradient(165deg,#F3FCFF 0%,#FFF2F7 40%,#EEF9F9 72%,#FFFBE
 .brandlogo .bw,.brand img.bw{border-radius:0!important;flex:none!important;height:32px!important;width:auto!important;max-width:none!important;min-width:0!important;object-fit:contain}
 
 /* ===== V5 · تبديل الألوان: الأزرار كحلي بخط أصفر، والأسطح الكبيرة أصفر بخط كحلي ===== */
-:root{--btn:#0B2D8F;--btn-edge:#071E63;--btn-ink:#FFD600}
+:root{--btn:#0B2D8F;--btn-edge:#071E63;--btn-ink:#F6DA45}
 .pill,.addbtn,.hotpick,.nbt .pill,.luck2 a,.wabtn,.stmore,.welcome .go,.schips button.on,.qnav button.c1,.qnav a.c1{background:var(--btn)!important;color:var(--btn-ink)!important;box-shadow:0 6px 0 var(--btn-edge)!important}
 .schips button.on,.qnav button.c1,.qnav a.c1{box-shadow:0 4px 0 var(--btn-edge)!important}
 .addbtn.done{background:#00C9A7!important;color:#0B2D8F!important;box-shadow:0 6px 0 #009C84!important}
@@ -675,9 +675,9 @@ svg[width="0"][height="0"]{position:fixed!important;top:0;inset-inline-start:0;p
 <main class="gut" id="top">
   <section class="max" aria-label="العروض">
     <div class="banners" id="banners">
-      <article class="banner pb"><a href="#" data-go="uv" aria-label="مطبوعات UV"><img src="img/banners/b1.png?v=5" alt="صمّمي تصميمك وخلّينا نطبعه" width="1000" height="560"></a></article>
-      <article class="banner pb"><a href="#" data-go="courses" aria-label="دورات قص"><img src="img/banners/b2.png?v=5" alt="تعلّمي قص الكاميو" width="1000" height="560"></a></article>
-      <article class="banner pb"><a href="lucky.html" aria-label="عجلة الحظ"><img src="img/banners/b3.png?v=5" alt="جرّبي حظك" width="1000" height="560"></a></article>
+      <article class="banner pb"><a href="#" data-go="uv" aria-label="مطبوعات UV"><img src="img/banners/b1.png?v=6" alt="صمّمي تصميمك وخلّينا نطبعه" width="1000" height="560"></a></article>
+      <article class="banner pb"><a href="#" data-go="courses" aria-label="دورات قص"><img src="img/banners/b2.png?v=6" alt="تعلّمي قص الكاميو" width="1000" height="560"></a></article>
+      <article class="banner pb"><a href="lucky.html" aria-label="عجلة الحظ"><img src="img/banners/b3.png?v=6" alt="جرّبي حظك" width="1000" height="560"></a></article>
     </div>
     <div class="dots" id="dots"></div>
     <div class="trust" aria-label="مميزات أساس">
@@ -729,7 +729,7 @@ svg[width="0"][height="0"]{position:fixed!important;top:0;inset-inline-start:0;p
   </section>
 
   <section class="max sec2" aria-label="عجلة الحظ">
-    <a class="luck2" href="lucky.html"><svg width="52" height="52" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="#FFD600"/><g stroke="#0B2D8F" stroke-width="2.5"><path d="M27 2v50M2 27h50M9 9l36 36M45 9L9 45"/></g><circle cx="27" cy="27" r="7" fill="#fff" stroke="#0B2D8F" stroke-width="2.5"/></svg><span><b>عجلة الحظ</b>كل طلب = فرصة. الفائزة الجاية ممكن تكونين أنتِ!</span><i aria-hidden="true">‹</i></a>
+    <a class="luck2" href="lucky.html"><svg width="52" height="52" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="25" fill="#F6DA45"/><g stroke="#0B2D8F" stroke-width="2.5"><path d="M27 2v50M2 27h50M9 9l36 36M45 9L9 45"/></g><circle cx="27" cy="27" r="7" fill="#fff" stroke="#0B2D8F" stroke-width="2.5"/></svg><span><b>عجلة الحظ</b>كل طلب = فرصة. الفائزة الجاية ممكن تكونين أنتِ!</span><i aria-hidden="true">‹</i></a>
   </section>
 
   <section class="max" id="uv" aria-labelledby="h-uv" style="margin-top:28px;width:100%">
@@ -890,7 +890,7 @@ const packNote=it=>it&&it.pack?`<small class="pknote">للحبة · ${money(it.p
 const priceHTML=p=>p==null?'<span class="price ask">السعر حسب الكمية</span>':`<span class="price num">${money(p)} <small>${CURRENCY}</small></span>`;
 const ART={
   cup:`<div class="art" style="background:var(--sky-soft)"><svg viewBox="0 0 100 100"><path d="M22 34h56l-6 40a10 10 0 0 1-10 8H38a10 10 0 0 1-10-8z" fill="#fff" stroke="#3F6B8A" stroke-width="3"/><path d="M14 86h72" stroke="#3F6B8A" stroke-width="3" stroke-linecap="round"/><path d="M42 50c4-8 12-8 16 0-4 8-12 8-16 0Z" fill="#0B2D8F"/><path d="M40 22c4-6-4-8 0-14M52 22c4-6-4-8 0-14M64 22c4-6-4-8 0-14" stroke="#F49AB6" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>`,
-  uv:`<div class="art" style="background:var(--leaf-soft)"><svg viewBox="0 0 100 100"><rect x="18" y="16" width="64" height="70" rx="8" fill="#fff" stroke="#5E8F2E" stroke-width="3"/><circle cx="38" cy="38" r="10" fill="#FFD600"/><path d="M58 30l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#0B2D8F"/><rect x="28" y="56" width="44" height="18" rx="9" fill="#9CCFD9"/><path d="M82 70l-12 16" stroke="#5E8F2E" stroke-width="3"/><path d="M70 86c4-6 8-10 12-16" fill="#ECF6E1" stroke="#5E8F2E" stroke-width="3"/></svg></div>`
+  uv:`<div class="art" style="background:var(--leaf-soft)"><svg viewBox="0 0 100 100"><rect x="18" y="16" width="64" height="70" rx="8" fill="#fff" stroke="#5E8F2E" stroke-width="3"/><circle cx="38" cy="38" r="10" fill="#F6DA45"/><path d="M58 30l3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1z" fill="#0B2D8F"/><rect x="28" y="56" width="44" height="18" rx="9" fill="#9CCFD9"/><path d="M82 70l-12 16" stroke="#5E8F2E" stroke-width="3"/><path d="M70 86c4-6 8-10 12-16" fill="#ECF6E1" stroke="#5E8F2E" stroke-width="3"/></svg></div>`
 };
 const UVP={A4:2.5,A3:3.5};let UVF={};try{UVF=JSON.parse(localStorage.getItem('asas-uvf')||'{}')||{}}catch(e){UVF={}}
 const saveUVF=()=>{try{const o={};Object.keys(UVF).forEach(k=>{const u=UVF[k];if(u.fid)o[k]={size:u.size,fname:u.fname,fid:u.fid,st:'ok'}});localStorage.setItem('asas-uvf',JSON.stringify(o))}catch(e){}};
